@@ -115,29 +115,18 @@ function SectionHeader({
   title: string;
   count: number;
   href: string;
-  accent: string;
+  accent?: string;
 }) {
+  const theme = useTheme();
   return (
-    <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 0.75 }}>
-      <Stack direction="row" alignItems="center" spacing={0.75}>
-        <Box
-          sx={{
-            width: 28,
-            height: 28,
-            borderRadius: 1,
-            display: 'grid',
-            placeItems: 'center',
-            bgcolor: alpha(accent, 0.12),
-            color: accent,
-          }}
-        >
-          <Icon size={15} />
-        </Box>
-        <Typography sx={{ fontWeight: 800, fontSize: 14 }}>
+    <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
+      <Stack direction="row" alignItems="center" spacing={1} sx={{ minWidth: 0 }}>
+        <Icon size={18} color={accent || theme.palette.text.secondary} aria-hidden />
+        <Typography component="h2" sx={{ fontWeight: 600, fontSize: 17 }} noWrap>
           {title}
           {count > 0 ? (
-            <Typography component="span" color="text.secondary" sx={{ fontWeight: 600, ml: 0.5, fontSize: 13 }}>
-              ({count})
+            <Typography component="span" color="text.secondary" className="hh-tabular" sx={{ fontWeight: 400, ml: 0.75, fontSize: 15 }}>
+              {count}
             </Typography>
           ) : null}
         </Typography>
@@ -145,18 +134,18 @@ function SectionHeader({
       <Box
         component={Link}
         href={href}
+        aria-label={`See all: ${title}`}
         sx={{
           display: 'inline-flex',
           alignItems: 'center',
-          gap: 0.25,
-          fontSize: 13,
-          fontWeight: 700,
+          minHeight: 32,
+          fontSize: 15,
           color: 'primary.main',
           textDecoration: 'none',
+          '&:hover': { textDecoration: 'underline' },
         }}
       >
-        All
-        <ChevronRight size={16} />
+        See All
       </Box>
     </Stack>
   );
@@ -164,27 +153,25 @@ function SectionHeader({
 
 function TodaySalesCard({ rows }: { rows: NormalizedSaleRow[] }) {
   const theme = useTheme();
-  const accent = theme.palette.primary.main;
-
   return (
-    <Card variant="outlined" sx={dashboardCardSx(theme, accent)}>
-      <CardContent sx={{ py: 1.25, px: 1.5, '&:last-child': { pb: 1.25 } }}>
-        <SectionHeader icon={IndianRupee} title="Today's sales" count={rows.length} href="/sales" accent={accent} />
+    <Card sx={dashboardCardSx(theme)}>
+      <CardContent>
+        <SectionHeader icon={IndianRupee} title="Today's Sales" count={rows.length} href="/sales" />
         {rows.length === 0 ? (
-          <Typography variant="body2" color="text.secondary" sx={{ py: 1, fontSize: 13 }}>
+          <Typography variant="body2" color="text.secondary" sx={{ py: 1 }}>
             No sales recorded today yet.
           </Typography>
         ) : (
-          <Stack divider={<Divider sx={{ opacity: 0.6 }} />}>
+          <Stack divider={<Divider />}>
             {rows.map((row) => (
-              <Stack key={row.id} direction="row" alignItems="center" spacing={1} sx={{ py: 0.85 }}>
+              <Stack key={row.id} direction="row" alignItems="center" spacing={1.5} sx={{ py: 1 }}>
                 <Box minWidth={0} flex={1}>
-                  <Typography sx={{ fontWeight: 700, fontSize: 13.5 }} noWrap>
+                  <Typography sx={{ fontWeight: 600, fontSize: 15 }} noWrap>
                     {row.customerName}
                   </Typography>
                   <Typography
                     variant="caption"
-                    sx={{ fontFamily: 'ui-monospace, monospace', fontWeight: 700, color: 'text.secondary' }}
+                    className="hh-tabular" sx={{ color: 'text.secondary', display: 'block' }}
                     noWrap
                   >
                     {row.invoiceNumber}
@@ -193,7 +180,7 @@ function TodaySalesCard({ rows }: { rows: NormalizedSaleRow[] }) {
                     {row.centerName} · {row.executive || '—'}
                   </Typography>
                 </Box>
-                <Typography sx={{ fontWeight: 800, fontSize: 14, color: accent, flexShrink: 0 }}>
+                <Typography className="hh-tabular" sx={{ fontWeight: 600, fontSize: 15, flexShrink: 0 }}>
                   {formatINR(row.total)}
                 </Typography>
               </Stack>
@@ -207,22 +194,20 @@ function TodaySalesCard({ rows }: { rows: NormalizedSaleRow[] }) {
 
 function TodayBookingsCard({ rows }: { rows: BookedRow[] }) {
   const theme = useTheme();
-  const accent = theme.palette.success.main;
-
   return (
-    <Card variant="outlined" sx={dashboardCardSx(theme, accent)}>
-      <CardContent sx={{ py: 1.25, px: 1.5, '&:last-child': { pb: 1.25 } }}>
-        <SectionHeader icon={BookmarkCheck} title="Today's bookings" count={rows.length} href="/reports" accent={accent} />
+    <Card sx={dashboardCardSx(theme)}>
+      <CardContent>
+        <SectionHeader icon={BookmarkCheck} title="Today's Bookings" count={rows.length} href="/reports" />
         {rows.length === 0 ? (
-          <Typography variant="body2" color="text.secondary" sx={{ py: 1, fontSize: 13 }}>
+          <Typography variant="body2" color="text.secondary" sx={{ py: 1 }}>
             No bookings recorded today yet.
           </Typography>
         ) : (
-          <Stack divider={<Divider sx={{ opacity: 0.6 }} />}>
+          <Stack divider={<Divider />}>
             {rows.map((row) => (
-              <Stack key={`${row.enquiryId}-${row.visitIndex}`} direction="row" alignItems="center" spacing={1} sx={{ py: 0.85 }}>
+              <Stack key={`${row.enquiryId}-${row.visitIndex}`} direction="row" alignItems="center" spacing={1.5} sx={{ py: 1 }}>
                 <Box minWidth={0} flex={1}>
-                  <Typography sx={{ fontWeight: 700, fontSize: 13.5 }} noWrap>
+                  <Typography sx={{ fontWeight: 600, fontSize: 15 }} noWrap>
                     {row.customerName}
                   </Typography>
                   <Typography variant="caption" color="text.secondary" noWrap sx={{ display: 'block' }}>
@@ -232,7 +217,7 @@ function TodayBookingsCard({ rows }: { rows: BookedRow[] }) {
                     {row.centerName} · {row.assignedTo || '—'}
                   </Typography>
                 </Box>
-                <Typography sx={{ fontWeight: 800, fontSize: 14, color: accent, flexShrink: 0 }}>
+                <Typography className="hh-tabular" sx={{ fontWeight: 600, fontSize: 15, flexShrink: 0 }}>
                   {formatINR(row.bookingTotal)}
                 </Typography>
               </Stack>
@@ -259,59 +244,31 @@ function ExecutiveMetric({
   icon: typeof IndianRupee;
   accent: string;
 }) {
-  const theme = useTheme();
   return (
     <Box
       component={Link}
       href={href}
       sx={{
         display: 'block',
-        px: { xs: 1.35, sm: 1.6 },
-        py: 1.35,
+        px: 2,
+        py: 1.75,
         textDecoration: 'none',
         color: 'inherit',
-        position: 'relative',
-        background: `linear-gradient(160deg, ${alpha(accent, 0.1)} 0%, transparent 55%)`,
-        transition: 'background 0.2s ease',
-        '&:hover': {
-          background: `linear-gradient(160deg, ${alpha(accent, 0.16)} 0%, ${alpha(theme.palette.primary.main, 0.03)} 100%)`,
-        },
-        '&::before': {
-          content: '""',
-          position: 'absolute',
-          top: 0,
-          left: 12,
-          right: 12,
-          height: 2,
-          borderRadius: 99,
-          bgcolor: accent,
-          opacity: 0.85,
-        },
+        transition: 'background-color 0.15s ease',
+        '&:hover': { bgcolor: 'action.hover' },
       }}
     >
-      <Stack direction="row" alignItems="center" spacing={0.65} sx={{ mb: 0.4 }}>
-        <Box
-          sx={{
-            width: 22,
-            height: 22,
-            borderRadius: 1.25,
-            display: 'grid',
-            placeItems: 'center',
-            bgcolor: alpha(accent, 0.14),
-            color: accent,
-          }}
-        >
-          <Icon size={13} strokeWidth={2.25} />
-        </Box>
-        <Typography variant="caption" sx={{ fontWeight: 800, letterSpacing: 0.6, color: 'text.secondary', textTransform: 'uppercase', fontSize: 10.5 }}>
+      <Stack direction="row" alignItems="center" spacing={0.75} sx={{ mb: 0.75 }}>
+        <Icon size={15} color={accent} aria-hidden />
+        <Typography sx={{ fontWeight: 600, fontSize: 13, color: 'text.secondary' }} noWrap>
           {label}
         </Typography>
       </Stack>
-      <Typography sx={{ fontWeight: 800, fontSize: { xs: 17, sm: 19 }, lineHeight: 1.1, letterSpacing: -0.35 }} noWrap>
+      <Typography className="hh-tabular" sx={{ fontWeight: 700, fontSize: { xs: 20, sm: 24 }, lineHeight: 1.15 }} noWrap>
         {value}
       </Typography>
       {sub ? (
-        <Typography variant="caption" color="text.secondary" noWrap sx={{ display: 'block', mt: 0.25, fontWeight: 600 }}>
+        <Typography variant="caption" color="text.secondary" noWrap sx={{ display: 'block', mt: 0.5 }}>
           {sub}
         </Typography>
       ) : null}
@@ -420,23 +377,14 @@ export default function DashboardView() {
   const firstName = displayNameFromProfile(userProfile, user?.email);
   const monthLabel = format(thisMonth.start, 'MMM yyyy');
 
-  const quickLinks = [
-    { label: 'Sales', href: '/sales' },
-    { label: 'Calls', href: '/calls' },
-    { label: 'Appointments', href: '/appointments' },
-    { label: 'Reports', href: '/reports' },
-    { label: 'Inventory', href: '/inventory' },
-  ];
-
-  const gold = theme.palette.primary.main;
 
   return (
     <>
       <LiveActivityFeed visible={feedVisible} exitingIds={exitingIds} onDismiss={dismissFeed} />
 
       <Box sx={dashboardPageBackground(theme)}>
-      <Stack spacing={1.5}>
-        {loading && <LinearProgress sx={{ borderRadius: 99 }} />}
+      <Stack spacing={2}>
+        {loading && <LinearProgress aria-label="Loading dashboard" sx={{ borderRadius: 99 }} />}
 
         <DashboardHero
           greeting={greetingForHour(now.getHours())}
@@ -445,28 +393,28 @@ export default function DashboardView() {
           monthLabel={monthLabel}
         />
 
-        <Card variant="outlined" sx={{ ...dashboardCardSx(theme, gold), overflow: 'hidden' }}>
+        <Card sx={{ ...dashboardCardSx(theme), overflow: 'hidden' }}>
           <Box
             sx={{
               display: 'grid',
               gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(4, 1fr)' },
-              '& > a': { borderRight: 1, borderBottom: 1, borderColor: alpha(theme.palette.divider, 0.9) },
-              '& > a:nth-of-type(2n)': { borderRight: { xs: 0, sm: 1 } },
-              '& > a:nth-of-type(n+3)': { borderBottom: { xs: 0, sm: 1 } },
-              '& > a:last-of-type': { borderRight: 0 },
+              '& > a': { borderRight: '0.5px solid', borderBottom: '0.5px solid', borderColor: 'divider' },
+              '& > a:nth-of-type(2n)': { borderRightWidth: { xs: 0, sm: '0.5px' } },
+              '& > a:nth-of-type(n+3)': { borderBottomWidth: 0 },
+              '& > a:last-of-type': { borderRightWidth: 0 },
               '@media (min-width: 600px)': {
-                '& > a': { borderBottom: 0 },
-                '& > a:not(:last-of-type)': { borderRight: 1 },
+                '& > a': { borderBottomWidth: 0 },
+                '& > a:not(:last-of-type)': { borderRightWidth: '0.5px' },
               },
             }}
           >
             <ExecutiveMetric
-              label="Sales · month"
+              label="Sales This Month"
               value={formatINR(monthSales.total)}
-              sub={`${formatNumber(monthSales.count)} inv · ${formatINR(monthSales.paid)} in`}
+              sub={`${formatNumber(monthSales.count)} invoices · ${formatINR(monthSales.paid)} received`}
               href="/sales"
               icon={IndianRupee}
-              accent={theme.palette.primary.main}
+              accent={theme.palette.text.secondary}
             />
             <ExecutiveMetric
               label="Bookings"
@@ -474,86 +422,50 @@ export default function DashboardView() {
               sub={`${formatNumber(bookedRows.length)} total · ${formatNumber(bookingsToday.length)} today`}
               href="/reports"
               icon={ReceiptText}
-              accent={theme.palette.success.main}
+              accent={theme.palette.text.secondary}
             />
             <ExecutiveMetric
-              label="Calls today"
+              label="Calls Today"
               value={formatNumber(callsToday.length)}
               sub="Follow-ups logged"
               href="/calls"
               icon={PhoneCall}
-              accent={theme.palette.warning.main}
+              accent={theme.palette.text.secondary}
             />
             <ExecutiveMetric
               label="Appointments"
               value={formatNumber(todayAppointments.length)}
               sub={
                 todayAppointments.length
-                  ? `${apptStatusCounts.scheduled} sched · ${apptStatusCounts.completed} done`
+                  ? `${apptStatusCounts.scheduled} scheduled · ${apptStatusCounts.completed} done`
                   : 'None today'
               }
               href="/appointments"
               icon={CalendarCheck}
-              accent={theme.palette.info.main}
+              accent={theme.palette.text.secondary}
             />
           </Box>
         </Card>
 
+        <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 3fr) minmax(0, 2fr)' }, alignItems: 'start' }}>
         <CenterWiseSalesChart rows={monthSalesRows} periodLabel={monthLabel} />
 
-        <TodaySalesCard rows={todaySalesRows} />
-        <TodayBookingsCard rows={bookingsToday} />
-
-        <Card variant="outlined" sx={dashboardCardSx(theme)}>
-          <CardContent sx={{ py: 1.25, px: 1.5, '&:last-child': { pb: 1.25 } }}>
-            <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 0.75 }}>
-              <Stack direction="row" alignItems="center" spacing={0.75}>
-                <Box
-                  sx={{
-                    width: 28,
-                    height: 28,
-                    borderRadius: 1,
-                    display: 'grid',
-                    placeItems: 'center',
-                    bgcolor: alpha(theme.palette.primary.main, 0.1),
-                    color: 'primary.main',
-                  }}
-                >
-                  <CalendarCheck size={15} />
-                </Box>
-                <Typography sx={{ fontWeight: 800, fontSize: 14 }}>
-                  Today&apos;s appointments
-                  {todayAppointments.length > 0 ? (
-                    <Typography component="span" color="text.secondary" sx={{ fontWeight: 600, ml: 0.5, fontSize: 13 }}>
-                      ({todayAppointments.length})
-                    </Typography>
-                  ) : null}
-                </Typography>
-              </Stack>
-              <Box
-                component={Link}
-                href="/appointments"
-                sx={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 0.25,
-                  fontSize: 13,
-                  fontWeight: 700,
-                  color: 'primary.main',
-                  textDecoration: 'none',
-                }}
-              >
-                All
-                <ChevronRight size={16} />
-              </Box>
-            </Stack>
+        <Card sx={dashboardCardSx(theme)}>
+          <CardContent>
+            <SectionHeader
+              icon={CalendarCheck}
+              title="Today's Appointments"
+              count={todayAppointments.length}
+              href="/appointments"
+              accent={theme.palette.text.secondary}
+            />
 
             {todayAppointments.length === 0 ? (
-              <Typography variant="body2" color="text.secondary" sx={{ py: 1.25, fontSize: 13 }}>
+              <Typography variant="body2" color="text.secondary" sx={{ py: 1 }}>
                 No appointments for today.
               </Typography>
             ) : (
-              <Stack divider={<Divider sx={{ opacity: 0.6 }} />}>
+              <Stack divider={<Divider />}>
                 {todayAppointments.slice(0, 12).map((appt) => {
                   const status = appointmentStatusLabel(appt.status);
                   const start = getAppointmentDate(appt);
@@ -566,28 +478,25 @@ export default function DashboardView() {
                       alignItems="center"
                       spacing={1}
                       sx={{
-                        py: 0.85,
-                        minHeight: 40,
-                        borderRadius: 1,
-                        mx: -0.5,
-                        px: 0.5,
-                        ...(isPast ? { bgcolor: alpha(theme.palette.warning.main, 0.06) } : {}),
+                        py: 1,
+                        minHeight: 44,
                       }}
                     >
                       <Typography
                         sx={{
-                          width: 44,
+                          width: 64,
                           flexShrink: 0,
-                          fontWeight: 700,
-                          fontSize: 12,
-                          fontFamily: 'ui-monospace, monospace',
+                          fontWeight: isPast ? 600 : 400,
+                          fontSize: 15,
                           color: isPast ? 'warning.main' : 'text.secondary',
                         }}
+                        className="hh-tabular"
+                        title={isPast ? 'Start time has passed' : undefined}
                       >
                         {appointmentTimeLabel(appt)}
                       </Typography>
                       <Box minWidth={0} flex={1}>
-                        <Typography sx={{ fontWeight: 700, fontSize: 13.5 }} noWrap>
+                        <Typography sx={{ fontWeight: 600, fontSize: 15 }} noWrap>
                           {appointmentCustomerName(appt)}
                         </Typography>
                         <Typography variant="caption" color="text.secondary" noWrap sx={{ display: 'block' }}>
@@ -599,7 +508,7 @@ export default function DashboardView() {
                         size="small"
                         color={statusChipColor(status)}
                         variant="outlined"
-                        sx={{ height: 22, fontSize: 11, fontWeight: 700, flexShrink: 0 }}
+                        sx={{ flexShrink: 0 }}
                       />
                     </Stack>
                   );
@@ -609,31 +518,18 @@ export default function DashboardView() {
 
             {todayAppointments.length > 12 ? (
               <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.75 }}>
-                +{todayAppointments.length - 12} more — open Appointments
+                {todayAppointments.length - 12} more in Appointments
               </Typography>
             ) : null}
           </CardContent>
         </Card>
 
-        <Stack direction="row" spacing={0.75} sx={{ overflowX: 'auto', pb: 0.25, '&::-webkit-scrollbar': { display: 'none' } }} useFlexGap flexWrap="wrap">
-          {quickLinks.map((link) => (
-            <Chip
-              key={link.href}
-              component={Link}
-              href={link.href}
-              clickable
-              label={link.label}
-              size="small"
-              sx={{
-                fontWeight: 700,
-                flexShrink: 0,
-                borderColor: alpha(gold, 0.35),
-                bgcolor: alpha(gold, 0.06),
-                '&:hover': { bgcolor: alpha(gold, 0.12) },
-              }}
-            />
-          ))}
-        </Stack>
+        </Box>
+
+        <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, alignItems: 'start' }}>
+          <TodaySalesCard rows={todaySalesRows} />
+          <TodayBookingsCard rows={bookingsToday} />
+        </Box>
       </Stack>
       </Box>
     </>

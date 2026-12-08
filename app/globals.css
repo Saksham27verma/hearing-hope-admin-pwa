@@ -1,3 +1,21 @@
+html {
+  color-scheme: light dark;
+}
+
+/* Canvas + label per system appearance (matches theme tokens; applies before JS runs). */
+body {
+  background-color: #F2F2F7;
+  color: #1D1D1F;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background-color: #000000;
+    color: #F5F5F7;
+  }
+}
+
 html, body, #__next {
   margin: 0;
   padding: 0;
@@ -7,14 +25,21 @@ html, body, #__next {
 }
 
 :root {
-  --hh-header-toolbar: 72px;
+  /* Navigation bar: 52 pt row (compact) / 56 pt (regular), plus the status-bar inset. */
+  --hh-header-toolbar: 52px;
   --hh-safe-top: env(safe-area-inset-top, 0px);
   --hh-safe-bottom: env(safe-area-inset-bottom, 0px);
   --hh-header-total: calc(var(--hh-header-toolbar) + var(--hh-safe-top));
-  /* Mobile bottom nav: bar height + float gap + home indicator */
-  --hh-mobile-nav-height: 66px;
-  --hh-mobile-nav-gap: 10px;
+  /* Mobile tab bar: bar height + float gap + home indicator */
+  --hh-mobile-nav-height: 62px;
+  --hh-mobile-nav-gap: 8px;
   --hh-mobile-nav-total: calc(var(--hh-mobile-nav-height) + var(--hh-mobile-nav-gap) + var(--hh-safe-bottom));
+}
+
+@media (min-width: 900px) {
+  :root {
+    --hh-header-toolbar: 56px;
+  }
 }
 
 /* iPhone (Safari + installed PWA): env() can be 0 — floor for status bar / Dynamic Island */
@@ -41,7 +66,12 @@ a {
   text-decoration: none;
 }
 
+/* Numbers that line up in columns and KPI tiles */
+.hh-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
 @keyframes hh-pulse {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.06); opacity: 0.85; }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
 }

@@ -86,14 +86,14 @@ function ApprovalAlertCard({
         sx={{
           px: 1.5,
           py: 0.85,
-          background: `linear-gradient(90deg, ${alpha(accent, 0.2)} 0%, transparent 72%)`,
+          bgcolor: alpha(accent, 0.08),
           borderBottom: `1px solid ${alpha(accent, 0.12)}`,
         }}
       >
         <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
           <Stack direction="row" alignItems="center" spacing={0.75}>
             <MessageSquare size={15} color={accent} />
-            <Typography sx={{ fontSize: 11, fontWeight: 800, letterSpacing: 1, color: accent }}>
+            <Typography sx={{ fontSize: 11, fontWeight: 700, letterSpacing: 1, color: accent }}>
               WHATSAPP APPROVAL
             </Typography>
           </Stack>
@@ -104,7 +104,7 @@ function ApprovalAlertCard({
       </Box>
 
       <Box sx={{ px: 1.5, py: 1.15 }}>
-        <Typography sx={{ fontWeight: 800, fontSize: 15, lineHeight: 1.2 }} noWrap>
+        <Typography sx={{ fontWeight: 700, fontSize: 15, lineHeight: 1.2 }} noWrap>
           {item.customerName || 'Customer'}
         </Typography>
         <Typography
@@ -135,7 +135,7 @@ function ApprovalAlertCard({
             color="success"
             disabled={busy}
             onClick={onApprove}
-            sx={{ fontWeight: 800, flex: { xs: '1 1 45%', sm: '0 0 auto' } }}
+            sx={{ fontWeight: 700, flex: { xs: '1 1 45%', sm: '0 0 auto' } }}
           >
             {busy ? <CircularProgress size={16} color="inherit" /> : 'Approve & send'}
           </Button>

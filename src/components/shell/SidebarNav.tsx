@@ -1,44 +1,48 @@
 'use client';
 
-import { Box, Drawer, List, ListItemButton, ListItemIcon, ListItemText, Typography, Chip, Stack } from '@mui/material';
+import { Box, List, ListItemButton, ListItemIcon, ListItemText, Tooltip, Typography } from '@mui/material';
 import { alpha, useTheme } from '@mui/material/styles';
 import { usePathname, useRouter } from 'next/navigation';
-import { ShieldCheck } from 'lucide-react';
-import { ADMIN_NAV_ITEMS } from './navConfig';
+import { Ear } from 'lucide-react';
+import { ADMIN_NAV_ITEMS, ADMIN_NAV_SECTIONS, APPROVALS_PATH, isNavItemActive } from './navConfig';
 import { usePendingWhatsAppApprovalCount } from '@/hooks/usePendingWhatsAppApprovalCount';
+import { PRIMARY_ORANGE } from '@/theme/theme';
 
-export const SIDEBAR_WIDTH = 264;
-export const SIDEBAR_WIDTH_COLLAPSED = 76;
+export const SIDEBAR_WIDTH = 248;
+export const SIDEBAR_WIDTH_COLLAPSED = 68;
 
 interface SidebarNavProps {
+  /** Expanded (labels) vs. collapsed (icon rail). */
   open: boolean;
-  isDesktop: boolean;
-  onClose: () => void;
 }
 
 /**
- * Collapsible primary navigation. On desktop the drawer is always present
- * and toggles between an icon-rail and the full-width sidebar. On mobile it
- * behaves as a temporary drawer.
+ * Desktop sidebar: two levels at most (section → destination), hideable to an
+ * icon rail, with the pending-approvals count as the only badge.
  */
-export default function SidebarNav({ open, isDesktop, onClose }: SidebarNavProps) {
+export default function SidebarNav({ open }: SidebarNavProps) {
   const theme = useTheme();
   const pathname = usePathname();
   const router = useRouter();
   const { count: pendingWaCount } = usePendingWhatsAppApprovalCount();
-
   const width = open ? SIDEBAR_WIDTH : SIDEBAR_WIDTH_COLLAPSED;
 
-  const drawerContent = (
+  return (
     <Box
+      component="nav"
+      aria-label="Main"
       sx={{
-        height: '100%',
-        width: isDesktop ? width : SIDEBAR_WIDTH,
+        position: 'fixed',
+        left: 0,
+        top: 0,
+        bottom: 0,
+        zIndex: 1200,
+        width,
         display: 'flex',
         flexDirection: 'column',
         bgcolor: 'background.paper',
-        borderRight: `1px solid ${theme.palette.divider}`,
-        transition: 'width 0.28s cubic-bezier(0.4, 0, 0.2, 1)',
+        borderRight: `0.5px solid ${theme.palette.divider}`,
+        transition: 'width 0.24s cubic-bezier(0.2, 0, 0, 1)',
         overflow: 'hidden',
       }}
     >
@@ -46,164 +50,141 @@ export default function SidebarNav({ open, isDesktop, onClose }: SidebarNavProps
         sx={{
           display: 'flex',
           alignItems: 'center',
-          gap: 1.5,
-          px: 2,
-          py: 2.25,
-          minHeight: 72,
-          borderBottom: `1px solid ${theme.palette.divider}`,
+          gap: 1.25,
+          px: open ? 2.25 : 0,
+          justifyContent: open ? 'flex-start' : 'center',
+          height: 'var(--hh-header-toolbar)',
+          flexShrink: 0,
         }}
       >
         <Box
+          aria-hidden
           sx={{
-            width: 40,
-            height: 40,
-            borderRadius: 12,
+            width: 30,
+            height: 30,
+            borderRadius: '8px',
             display: 'grid',
             placeItems: 'center',
             color: '#fff',
-            background: `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.primary.dark})`,
-            boxShadow: `0 10px 20px ${alpha(theme.palette.primary.main, 0.35)}`,
+            bgcolor: PRIMARY_ORANGE,
             flexShrink: 0,
           }}
         >
-          <ShieldCheck size={20} />
+          <Ear size={18} strokeWidth={2.25} />
         </Box>
-        {(open || !isDesktop) && (
-          <Box>
-            <Typography sx={{ fontWeight: 700, fontSize: 16, lineHeight: 1.1 }}>Hope Admin</Typography>
-            <Typography variant="caption" color="text.secondary">
-              Hearing Hope Control
-            </Typography>
-          </Box>
+        {open && (
+          <Typography sx={{ fontWeight: 700, fontSize: 17, whiteSpace: 'nowrap' }}>Hope Admin</Typography>
         )}
       </Box>
 
-      <Box sx={{ flex: 1, py: 1.5, overflowY: 'auto' }}>
-        <List sx={{ px: 1 }}>
-          {ADMIN_NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const active =
-              pathname === item.path || (pathname?.startsWith(item.path + '/') ?? false);
-            return (
-              <ListItemButton
-                key={item.path}
-                onClick={() => {
-                  router.push(item.path);
-                  if (!isDesktop) onClose();
-                }}
-                selected={active}
-                sx={{
-                  mb: 0.5,
-                  borderRadius: 10,
-                  px: 1.5,
-                  py: 1,
-                  minHeight: 46,
-                  color: active ? 'primary.main' : 'text.primary',
-                  '&.Mui-selected': {
-                    bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === 'light' ? 0.1 : 0.18),
-                    '&:hover': {
-                      bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === 'light' ? 0.14 : 0.24),
-                    },
-                  },
-                  '&:hover': {
-                    bgcolor: alpha(theme.palette.primary.main, 0.06),
-                  },
-                  justifyContent: open || !isDesktop ? 'flex-start' : 'center',
-                }}
-              >
-                <ListItemIcon
-                  sx={{
-                    minWidth: 0,
-                    mr: open || !isDesktop ? 1.5 : 0,
-                    color: active ? 'primary.main' : 'text.secondary',
-                    justifyContent: 'center',
-                  }}
+      <Box sx={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', pb: 2 }}>
+        {ADMIN_NAV_SECTIONS.map((section) => {
+          const items = ADMIN_NAV_ITEMS.filter((i) => i.section === section);
+          return (
+            <Box key={section} sx={{ mt: 1.5 }}>
+              {open ? (
+                <Typography
+                  component="h2"
+                  sx={{ px: 2.75, pb: 0.5, fontSize: 12, fontWeight: 600, color: 'text.secondary' }}
                 >
-                  <Icon size={20} strokeWidth={active ? 2.4 : 1.9} />
-                </ListItemIcon>
-                {(open || !isDesktop) && (
-                  <>
-                    <ListItemText
-                      primary={item.text}
-                      primaryTypographyProps={{ fontWeight: active ? 600 : 500, fontSize: 14.5 }}
-                    />
-                    {(item.path === '/whatsapp-approvals' && pendingWaCount > 0
-                      ? String(pendingWaCount)
-                      : item.badge) && (
-                      <Chip
-                        label={
-                          item.path === '/whatsapp-approvals' && pendingWaCount > 0
-                            ? String(pendingWaCount)
-                            : item.badge
-                        }
-                        size="small"
+                  {section}
+                </Typography>
+              ) : (
+                <Box sx={{ mx: 2, mb: 1, borderTop: `0.5px solid ${theme.palette.divider}` }} />
+              )}
+              <List disablePadding sx={{ px: 1.25 }}>
+                {items.map((item) => {
+                  const Icon = item.icon;
+                  const active = isNavItemActive(pathname, item.path);
+                  const count = item.path === APPROVALS_PATH ? pendingWaCount : 0;
+                  const button = (
+                    <ListItemButton
+                      key={item.path}
+                      selected={active}
+                      aria-current={active ? 'page' : undefined}
+                      aria-label={open ? undefined : count > 0 ? `${item.text}, ${count} pending` : item.text}
+                      onClick={() => router.push(item.path)}
+                      sx={{
+                        mb: 0.25,
+                        px: open ? 1.25 : 0,
+                        minHeight: 36,
+                        justifyContent: open ? 'flex-start' : 'center',
+                        color: 'text.primary',
+                        '&:hover': { bgcolor: 'action.hover' },
+                        '&.Mui-selected, &.Mui-selected:hover': {
+                          bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === 'light' ? 0.12 : 0.22),
+                        },
+                      }}
+                    >
+                      <ListItemIcon
                         sx={{
-                          height: 20,
-                          fontSize: 10.5,
-                          fontWeight: 600,
-                          bgcolor: alpha(theme.palette.primary.main, 0.14),
-                          color: theme.palette.primary.main,
+                          minWidth: 0,
+                          mr: open ? 1.25 : 0,
+                          color: active ? 'primary.main' : 'text.secondary',
+                          position: 'relative',
                         }}
-                      />
-                    )}
-                  </>
-                )}
-              </ListItemButton>
-            );
-          })}
-        </List>
+                      >
+                        <Icon size={19} strokeWidth={active ? 2.25 : 1.9} />
+                        {!open && count > 0 && (
+                          <Box
+                            aria-hidden
+                            sx={{
+                              position: 'absolute',
+                              top: -3,
+                              right: -5,
+                              width: 9,
+                              height: 9,
+                              borderRadius: '50%',
+                              bgcolor: 'error.main',
+                              border: `2px solid ${theme.palette.background.paper}`,
+                            }}
+                          />
+                        )}
+                      </ListItemIcon>
+                      {open && (
+                        <>
+                          <ListItemText
+                            primary={item.text}
+                            primaryTypographyProps={{ fontSize: 15, fontWeight: active ? 600 : 400, noWrap: true }}
+                          />
+                          {count > 0 && (
+                            <Box
+                              component="span"
+                              aria-label={`${count} pending`}
+                              className="hh-tabular"
+                              sx={{
+                                minWidth: 22,
+                                height: 20,
+                                px: 0.75,
+                                borderRadius: 999,
+                                display: 'grid',
+                                placeItems: 'center',
+                                fontSize: 12,
+                                fontWeight: 600,
+                                color: '#fff',
+                                bgcolor: 'error.main',
+                              }}
+                            >
+                              {count > 99 ? '99+' : count}
+                            </Box>
+                          )}
+                        </>
+                      )}
+                    </ListItemButton>
+                  );
+                  return open ? (
+                    button
+                  ) : (
+                    <Tooltip key={item.path} title={item.text} placement="right">
+                      {button}
+                    </Tooltip>
+                  );
+                })}
+              </List>
+            </Box>
+          );
+        })}
       </Box>
-
-      {(open || !isDesktop) && (
-        <Box sx={{ px: 2, py: 2, borderTop: `1px solid ${theme.palette.divider}` }}>
-          <Stack
-            direction="row"
-            spacing={1}
-            alignItems="center"
-            sx={{
-              p: 1.25,
-              borderRadius: 2,
-              bgcolor: alpha(theme.palette.primary.main, 0.08),
-            }}
-          >
-            <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: 'success.main' }} />
-            <Typography variant="caption" sx={{ fontWeight: 600 }}>
-              All systems operational
-            </Typography>
-          </Stack>
-        </Box>
-      )}
     </Box>
-  );
-
-  if (isDesktop) {
-    return (
-      <Box
-        component="aside"
-        sx={{
-          position: 'fixed',
-          left: 0,
-          top: 0,
-          bottom: 0,
-          zIndex: 1200,
-          width,
-          transition: 'width 0.28s cubic-bezier(0.4, 0, 0.2, 1)',
-        }}
-      >
-        {drawerContent}
-      </Box>
-    );
-  }
-
-  return (
-    <Drawer
-      anchor="left"
-      open={open}
-      onClose={onClose}
-      ModalProps={{ keepMounted: true }}
-      PaperProps={{ sx: { width: SIDEBAR_WIDTH, border: 'none' } }}
-    >
-      {drawerContent}
-    </Drawer>
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Box, Card, CardContent, Chip, Stack, Typography } from '@mui/material';
+import { Box, Card, CardContent, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import { alpha, useTheme } from '@mui/material/styles';
 import {
   Bar,
@@ -15,7 +15,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { BarChart3, ChevronRight } from 'lucide-react';
+import { BarChart3 } from 'lucide-react';
 import Link from 'next/link';
 import { groupSalesRows, type GroupedSalesRow } from '@/lib/reports/sales';
 import type { NormalizedSaleRow } from '@/lib/reports/sales';
@@ -93,28 +93,16 @@ export default function CenterWiseSalesChart({ rows, periodLabel }: CenterWiseSa
   const labelFill = theme.palette.text.primary;
 
   return (
-    <Card variant="outlined" sx={{ ...dashboardCardSx(theme, accent), overflow: 'hidden' }}>
-      <CardContent sx={{ py: 1.25, px: 1.5, '&:last-child': { pb: 1.25 } }}>
-        <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 0.75 }}>
-          <Stack direction="row" alignItems="center" spacing={0.75}>
-            <Box
-              sx={{
-                width: 28,
-                height: 28,
-                borderRadius: 1,
-                display: 'grid',
-                placeItems: 'center',
-                bgcolor: alpha(accent, 0.12),
-                color: accent,
-              }}
-            >
-              <BarChart3 size={15} />
-            </Box>
-            <Box>
-              <Typography sx={{ fontWeight: 800, fontSize: 14 }}>
-                {VIEW_LABELS[salesView]}-wise sales
+    <Card sx={{ ...dashboardCardSx(theme), overflow: 'hidden' }}>
+      <CardContent>
+        <Stack direction="row" alignItems="flex-start" justifyContent="space-between" sx={{ mb: 1.5 }}>
+          <Stack direction="row" alignItems="center" spacing={1} sx={{ minWidth: 0 }}>
+            <BarChart3 size={18} color={theme.palette.text.secondary} aria-hidden />
+            <Box sx={{ minWidth: 0 }}>
+              <Typography component="h2" sx={{ fontWeight: 600, fontSize: 17 }} noWrap>
+                Sales by {VIEW_LABELS[salesView]}
               </Typography>
-              <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
+              <Typography variant="caption" color="text.secondary" className="hh-tabular" component="p">
                 {periodLabel}
                 {total > 0 ? ` · ${formatINR(total)}` : ''}
               </Typography>
@@ -126,47 +114,57 @@ export default function CenterWiseSalesChart({ rows, periodLabel }: CenterWiseSa
             sx={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: 0.25,
-              fontSize: 12,
-              fontWeight: 700,
+              minHeight: 32,
+              fontSize: 15,
               color: 'primary.main',
               textDecoration: 'none',
               flexShrink: 0,
+              '&:hover': { textDecoration: 'underline' },
             }}
           >
-            CRM Reports
-            <ChevronRight size={16} />
+            Open Report
           </Box>
         </Stack>
 
-        <Stack
-          direction="row"
-          spacing={0.5}
+        <ToggleButtonGroup
+          exclusive
+          fullWidth
+          size="small"
+          value={salesView}
+          onChange={(_e, v: DashboardSalesView | null) => v && setSalesView(v)}
+          aria-label="Group sales by"
           sx={{
-            mb: 0.75,
-            overflowX: 'auto',
-            pb: 0.25,
-            flexWrap: 'nowrap',
-            '&::-webkit-scrollbar': { display: 'none' },
+            mb: 1.5,
+            p: '2px',
+            borderRadius: '9px',
+            bgcolor: 'action.hover',
+            '& .MuiToggleButtonGroup-grouped': {
+              border: 0,
+              borderRadius: '7px !important',
+              py: 0.5,
+              fontSize: 13,
+              fontWeight: 500,
+              color: 'text.primary',
+              '@media (pointer: coarse)': { minHeight: 36 },
+              '&.Mui-selected, &.Mui-selected:hover': {
+                bgcolor: 'background.paper',
+                color: 'text.primary',
+                fontWeight: 600,
+                boxShadow: theme.palette.mode === 'light' ? '0 1px 3px rgba(0,0,0,0.12)' : 'none',
+                ...(theme.palette.mode === 'dark' ? { bgcolor: '#636366' } : {}),
+              },
+            },
           }}
-          onClick={(e) => e.stopPropagation()}
         >
           {DASHBOARD_SALES_VIEWS.map((view) => (
-            <Chip
-              key={view}
-              clickable
-              size="small"
-              label={VIEW_LABELS[view]}
-              color={salesView === view ? 'primary' : 'default'}
-              variant={salesView === view ? 'filled' : 'outlined'}
-              onClick={() => setSalesView(view)}
-              sx={{ fontWeight: 700, flexShrink: 0, height: 26 }}
-            />
+            <ToggleButton key={view} value={view}>
+              {VIEW_LABELS[view]}
+            </ToggleButton>
           ))}
-        </Stack>
+        </ToggleButtonGroup>
 
         {chartData.length === 0 ? (
-          <Typography variant="body2" color="text.secondary" sx={{ py: 2, textAlign: 'center', fontSize: 13 }}>
+          <Typography variant="body2" color="text.secondary" sx={{ py: 2, textAlign: 'center' }}>
             No sales in this period for {VIEW_LABELS[salesView].toLowerCase()}.
           </Typography>
         ) : (
@@ -177,7 +175,7 @@ export default function CenterWiseSalesChart({ rows, periodLabel }: CenterWiseSa
                 <XAxis
                   xAxisId="sales"
                   type="number"
-                  tick={{ fontSize: 10 }}
+                  tick={{ fontSize: 11 }}
                   tickFormatter={(v) => `₹${Math.round(Number(v) / 1000)}k`}
                   axisLine={false}
                   tickLine={false}
@@ -187,7 +185,7 @@ export default function CenterWiseSalesChart({ rows, periodLabel }: CenterWiseSa
                   type="number"
                   orientation="top"
                   domain={[0, Math.ceil(maxDiscPct * 1.15)]}
-                  tick={{ fontSize: 10, fill: lineColor }}
+                  tick={{ fontSize: 11, fill: lineColor }}
                   tickFormatter={(v) => `${v}%`}
                   axisLine={false}
                   tickLine={false}
@@ -196,7 +194,7 @@ export default function CenterWiseSalesChart({ rows, periodLabel }: CenterWiseSa
                   type="category"
                   width={yAxisWidth}
                   dataKey="name"
-                  tick={{ fontSize: 10, fontWeight: 600 }}
+                  tick={{ fontSize: 11, fontWeight: 600 }}
                   axisLine={false}
                   tickLine={false}
                 />
@@ -224,7 +222,7 @@ export default function CenterWiseSalesChart({ rows, periodLabel }: CenterWiseSa
                           fontSize: 12,
                         }}
                       >
-                        <Typography sx={{ fontWeight: 800, fontSize: 12, mb: 0.5 }}>{d.name}</Typography>
+                        <Typography sx={{ fontWeight: 700, fontSize: 12, mb: 0.5 }}>{d.name}</Typography>
                         <Typography variant="caption" sx={{ display: 'block', fontWeight: 600, color: accent }}>
                           Sales: {formatINR(d.sales)}
                         </Typography>

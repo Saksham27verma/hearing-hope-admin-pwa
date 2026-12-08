@@ -1,138 +1,109 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import {
-  AppBar,
-  Avatar,
-  Box,
-  IconButton,
-  Menu,
-  MenuItem,
-  Stack,
-  Toolbar,
-  Typography,
-  Divider,
-} from '@mui/material';
-import { alpha, useTheme } from '@mui/material/styles';
-import { Menu as MenuIcon, Moon, Sun, LogOut, User } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { AppBar, Avatar, Box, Divider, ListItemIcon, Menu, MenuItem, Stack, Toolbar, Typography } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
+import { LogOut, PanelLeft } from 'lucide-react';
+import { usePathname } from 'next/navigation';
 import SidebarNav, { SIDEBAR_WIDTH, SIDEBAR_WIDTH_COLLAPSED } from './SidebarNav';
 import InstallPwaButton from './InstallPwaButton';
 import NotificationsBell from './NotificationsBell';
 import CenterScopePicker from './CenterScopePicker';
 import MobileBottomNav from './MobileBottomNav';
-import WhatsAppApprovalLiveAlertsHost from '@/components/whatsapp/WhatsAppApprovalLiveAlertsHost';
-import DashboardHeaderTitle from './DashboardHeaderTitle';
 import HeaderActionButton from './HeaderActionButton';
-import { headerActionSx, headerBarSx, headerMenuPaperSx, type HeaderChromeTone } from './headerUi';
-import { useAdminTheme } from '@/theme/ThemeContext';
+import WhatsAppApprovalLiveAlertsHost from '@/components/whatsapp/WhatsAppApprovalLiveAlertsHost';
+import { headerBarSx } from './headerUi';
 import { useAuth } from '@/context/AuthContext';
-import { ADMIN_NAV_ITEMS } from './navConfig';
-import { usePathname } from 'next/navigation';
-import { HEADER_TOOLBAR_HEIGHT, shellAppBarSx, shellMainOffsetSx } from './shellLayout';
+import { ADMIN_NAV_ITEMS, isNavItemActive } from './navConfig';
+import { shellAppBarSx, shellMainOffsetSx } from './shellLayout';
+
+const SIDEBAR_PREF_KEY = 'hope-admin-sidebar-open';
+const EASE = 'cubic-bezier(0.2, 0, 0, 1)';
 
 export default function AdminAppShell({ children }: { children: React.ReactNode }) {
   const theme = useTheme();
   const pathname = usePathname();
-  const { mode, toggleMode } = useAdminTheme();
   const { userProfile, signOut } = useAuth();
   const [isDesktop, setIsDesktop] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [profileAnchor, setProfileAnchor] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 900px)');
-    const sync = () => {
-      setIsDesktop(mq.matches);
-      setSidebarOpen(mq.matches);
-    };
+    const sync = () => setIsDesktop(mq.matches);
     sync();
+    setSidebarOpen(localStorage.getItem(SIDEBAR_PREF_KEY) !== '0');
     mq.addEventListener('change', sync);
     return () => mq.removeEventListener('change', sync);
   }, []);
 
+  const toggleSidebar = () => {
+    setSidebarOpen((v) => {
+      localStorage.setItem(SIDEBAR_PREF_KEY, v ? '0' : '1');
+      return !v;
+    });
+  };
+
   const offsetLeft = isDesktop ? (sidebarOpen ? SIDEBAR_WIDTH : SIDEBAR_WIDTH_COLLAPSED) : 0;
-  const activeItem = ADMIN_NAV_ITEMS.find((i) => pathname?.startsWith(i.path));
-  const isDashboard = pathname === '/dashboard';
-  const headerTone: HeaderChromeTone = isDashboard ? 'soft' : 'light';
-  const initial =
-    (userProfile?.displayName?.[0] || userProfile?.email?.[0] || 'A').toUpperCase();
+  const activeItem = ADMIN_NAV_ITEMS.find((i) => isNavItemActive(pathname, i.path));
+  const name = userProfile?.displayName || userProfile?.email || 'Admin';
+  const initial = name[0]?.toUpperCase() || 'A';
 
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}>
-      {isDesktop && <SidebarNav open={sidebarOpen} isDesktop={isDesktop} onClose={() => setSidebarOpen(false)} />}
+      {isDesktop && <SidebarNav open={sidebarOpen} />}
 
       <AppBar
-        className="hh-app-bar"
         position="fixed"
         elevation={0}
         sx={{
           left: offsetLeft,
           width: `calc(100% - ${offsetLeft}px)`,
-          transition: 'left 0.28s cubic-bezier(0.4, 0, 0.2, 1), width 0.28s cubic-bezier(0.4, 0, 0.2, 1)',
+          transition: `left 0.24s ${EASE}, width 0.24s ${EASE}`,
           ...shellAppBarSx,
-          ...headerBarSx(theme, headerTone),
+          ...headerBarSx(theme),
         }}
       >
         <Toolbar
-          disableGutters={false}
           sx={{
-            minHeight: { xs: 64, md: HEADER_TOOLBAR_HEIGHT },
-            px: { xs: 1.5, md: 3 },
-            gap: { xs: 0.75, md: 1 },
+            minHeight: 'var(--hh-header-toolbar) !important',
+            px: { xs: 1, md: 2 },
+            gap: 0.5,
           }}
         >
-          <IconButton
-            onClick={() => setSidebarOpen((v) => !v)}
-            size="small"
-            sx={{
-              mr: 0.5,
-              display: { xs: 'none', md: 'inline-flex' },
-              ...headerActionSx(theme, headerTone),
-            }}
-          >
-            <MenuIcon size={20} />
-          </IconButton>
+          {isDesktop && (
+            <HeaderActionButton title={sidebarOpen ? 'Hide Sidebar' : 'Show Sidebar'} onClick={toggleSidebar}>
+              <PanelLeft size={19} strokeWidth={1.9} />
+            </HeaderActionButton>
+          )}
 
-          <Box sx={{ minWidth: 0 }}>
-            {isDashboard ? (
-              <DashboardHeaderTitle />
-            ) : (
-              <>
-                <Typography sx={{ fontWeight: 700, fontSize: { xs: 16, md: 18 }, lineHeight: 1.1 }}>
-                  {activeItem?.text || 'Hope Admin'}
-                </Typography>
-                <Typography variant="caption" color="text.secondary" sx={{ display: { xs: 'none', md: 'block' } }}>
-                  Welcome back, {userProfile?.displayName || userProfile?.email || 'admin'}
-                </Typography>
-              </>
-            )}
-          </Box>
+          <Typography
+            component="h1"
+            noWrap
+            sx={{ fontSize: 17, fontWeight: 600, minWidth: 0, px: { xs: 1, md: 0.5 } }}
+          >
+            {activeItem?.text || 'Hope Admin'}
+          </Typography>
 
           <Box sx={{ flex: 1 }} />
 
-          <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
-            <CenterScopePicker tone={headerTone} />
+          <Box sx={{ display: { xs: 'none', sm: 'block' }, mr: 0.5 }}>
+            <CenterScopePicker />
           </Box>
 
           <InstallPwaButton />
 
-          <HeaderActionButton title={mode === 'light' ? 'Switch to dark' : 'Switch to light'} tone={headerTone} onClick={toggleMode}>
-            {mode === 'light' ? <Moon size={19} strokeWidth={2.25} /> : <Sun size={19} strokeWidth={2.25} />}
-          </HeaderActionButton>
+          <NotificationsBell />
 
-          <NotificationsBell tone={headerTone} />
-
-          <HeaderActionButton title="Account" tone={headerTone} onClick={(e) => setProfileAnchor(e.currentTarget)} sx={{ p: 0.5 }}>
+          <HeaderActionButton title="Account" onClick={(e) => setProfileAnchor(e.currentTarget)}>
             <Avatar
               sx={{
-                width: 34,
-                height: 34,
+                width: 30,
+                height: 30,
                 fontSize: 13,
-                fontWeight: 800,
-                bgcolor: 'transparent',
-                background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
-                border: `2px solid ${alpha(theme.palette.primary.light, headerTone === 'dark' ? 0.55 : 0.35)}`,
-                boxShadow: `0 4px 12px ${alpha(theme.palette.primary.main, 0.35)}`,
+                fontWeight: 600,
+                bgcolor: 'text.secondary',
+                color: 'background.paper',
               }}
             >
               {initial}
@@ -145,50 +116,32 @@ export default function AdminAppShell({ children }: { children: React.ReactNode 
             onClose={() => setProfileAnchor(null)}
             anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
             transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-            slotProps={{ paper: { sx: { ...headerMenuPaperSx(theme), minWidth: 260 } } }}
+            slotProps={{ paper: { sx: { minWidth: 240 } } }}
           >
-            <Box
-              sx={{
-                px: 2,
-                py: 1.75,
-                background: `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.1)} 0%, transparent 65%)`,
-              }}
-            >
-              <Stack direction="row" spacing={1.5} alignItems="center">
-                <Avatar
-                  sx={{
-                    width: 44,
-                    height: 44,
-                    fontWeight: 800,
-                    background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
-                  }}
-                >
-                  {initial}
-                </Avatar>
-                <Box sx={{ minWidth: 0 }}>
-                  <Typography sx={{ fontWeight: 700, fontSize: 14 }} noWrap>
-                    {userProfile?.displayName || userProfile?.email}
-                  </Typography>
-                  <Typography variant="caption" color="text.secondary" noWrap>
-                    {userProfile?.isSuperAdmin ? 'Super-admin' : 'Admin'}
-                  </Typography>
-                </Box>
-              </Stack>
-            </Box>
-            <Divider />
-            <MenuItem onClick={() => setProfileAnchor(null)} sx={{ py: 1.25, fontWeight: 600 }}>
-              <User size={16} style={{ marginRight: 10 }} />
-              Profile (CRM)
-            </MenuItem>
+            <Stack direction="row" spacing={1.25} alignItems="center" sx={{ px: 1.25, py: 1 }}>
+              <Avatar sx={{ width: 36, height: 36, fontSize: 15, fontWeight: 600, bgcolor: 'text.secondary', color: 'background.paper' }}>
+                {initial}
+              </Avatar>
+              <Box sx={{ minWidth: 0 }}>
+                <Typography sx={{ fontWeight: 600, fontSize: 15 }} noWrap>
+                  {name}
+                </Typography>
+                <Typography variant="caption" color="text.secondary" noWrap component="p">
+                  {userProfile?.isSuperAdmin ? 'Super Admin' : 'Admin'}
+                </Typography>
+              </Box>
+            </Stack>
+            <Divider sx={{ my: 0.5 }} />
             <MenuItem
               onClick={async () => {
                 setProfileAnchor(null);
                 await signOut();
               }}
-              sx={{ py: 1.25, fontWeight: 600, color: 'error.main' }}
             >
-              <LogOut size={16} style={{ marginRight: 10 }} />
-              Sign out
+              <ListItemIcon sx={{ color: 'inherit' }}>
+                <LogOut size={17} />
+              </ListItemIcon>
+              Sign Out
             </MenuItem>
           </Menu>
         </Toolbar>
@@ -200,12 +153,12 @@ export default function AdminAppShell({ children }: { children: React.ReactNode 
           flex: 1,
           ml: `${offsetLeft}px`,
           ...shellMainOffsetSx,
-          transition: 'margin-left 0.28s cubic-bezier(0.4, 0, 0.2, 1)',
+          transition: `margin-left 0.24s ${EASE}`,
           maxWidth: '100%',
           overflowX: 'hidden',
         }}
       >
-        {children}
+        <Box sx={{ maxWidth: 1440, mx: 'auto' }}>{children}</Box>
       </Box>
       <WhatsAppApprovalLiveAlertsHost />
       <MobileBottomNav />

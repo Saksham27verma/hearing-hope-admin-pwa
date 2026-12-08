@@ -130,7 +130,7 @@ export default function WhatsAppApprovalsView() {
   return (
     <Box>
       <Box sx={{ mb: 2 }}>
-        <Typography variant="h5" fontWeight={800}>
+        <Typography variant="h5" fontWeight={700}>
           WhatsApp invoice approvals
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
@@ -190,7 +190,7 @@ export default function WhatsAppApprovalsView() {
             </Typography>
           ) : (
             <>
-              <Typography variant="subtitle1" fontWeight={800}>
+              <Typography variant="subtitle1" fontWeight={700}>
                 {selected.invoiceNumber}
               </Typography>
               <Typography variant="body2" color="text.secondary">

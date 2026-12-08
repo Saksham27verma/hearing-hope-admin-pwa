@@ -6,8 +6,6 @@ import {
   Alert,
   Box,
   Button,
-  Card,
-  CardContent,
   CircularProgress,
   Divider,
   IconButton,
@@ -16,8 +14,8 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import { useTheme } from '@mui/material/styles';
-import { Eye, EyeOff, ShieldCheck } from 'lucide-react';
+import { Ear, Eye, EyeOff } from 'lucide-react';
+import { PRIMARY_ORANGE } from '@/theme/theme';
 import { useAuth } from '@/context/AuthContext';
 
 const GoogleLogo = () => (
@@ -31,7 +29,6 @@ const GoogleLogo = () => (
 
 export default function LoginPage() {
   const router = useRouter();
-  const theme = useTheme();
   const { user, loading: authLoading, error: authError, signIn, signInWithGoogle, resetUserPassword } = useAuth();
 
   const [email, setEmail] = useState('');
@@ -78,7 +75,7 @@ export default function LoginPage() {
   const handleReset = async () => {
     const trimmed = email.trim().toLowerCase();
     if (!trimmed) {
-      setLocalError('Enter your email above, then tap Send reset link.');
+      setLocalError('Enter your email above, then choose Forgot Password again.');
       return;
     }
     setLocalError(null);
@@ -96,162 +93,125 @@ export default function LoginPage() {
 
   return (
     <Box
+      component="main"
       sx={{
-        minHeight: '100vh',
-        display: 'grid',
-        gridTemplateColumns: { xs: '1fr', md: '1.1fr 1fr' },
+        minHeight: '100dvh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
         bgcolor: 'background.default',
+        px: 2,
+        py: 'calc(24px + var(--hh-safe-top))',
       }}
     >
-      <Box
-        sx={{
-          position: 'relative',
-          display: { xs: 'none', md: 'flex' },
-          alignItems: 'center',
-          justifyContent: 'center',
-          color: '#fff',
-          p: 6,
-          background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, ${theme.palette.primary.main} 60%, #f4894a 100%)`,
-          overflow: 'hidden',
-        }}
-      >
-        <Box
-          sx={{
-            position: 'absolute',
-            inset: 0,
-            opacity: 0.18,
-            backgroundImage:
-              'radial-gradient(circle at 30% 20%, rgba(255,255,255,0.5) 0%, transparent 50%), radial-gradient(circle at 80% 80%, rgba(255,255,255,0.3) 0%, transparent 60%)',
-          }}
-        />
-        <Box sx={{ position: 'relative', maxWidth: 460 }}>
-          <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 3 }}>
-            <ShieldCheck size={36} />
-            <Typography variant="h4" sx={{ fontWeight: 700, letterSpacing: 0.5 }}>
+      <Box sx={{ width: '100%', maxWidth: 400 }}>
+        <Stack alignItems="center" spacing={1.5} sx={{ mb: 3, textAlign: 'center' }}>
+          <Box
+            aria-hidden
+            sx={{
+              width: 64,
+              height: 64,
+              borderRadius: '15px',
+              display: 'grid',
+              placeItems: 'center',
+              color: '#fff',
+              bgcolor: PRIMARY_ORANGE,
+            }}
+          >
+            <Ear size={34} strokeWidth={2} />
+          </Box>
+          <Box>
+            <Typography component="h1" variant="h2">
               Hope Admin
             </Typography>
-          </Stack>
-          <Typography variant="h3" sx={{ fontWeight: 800, lineHeight: 1.15, mb: 2 }}>
-            One control panel for everything you run.
-          </Typography>
-          <Typography sx={{ opacity: 0.92, fontSize: 17, lineHeight: 1.55 }}>
-            Monitor sales, calls, appointments, and audit activity across the entire Hearing Hope ecosystem in real time —
-            from the same dashboard that powers your CRM and field PWAs.
-          </Typography>
+            <Typography sx={{ mt: 0.5, color: 'text.secondary', fontSize: 15 }}>
+              Sign in with your Hearing Hope admin account.
+            </Typography>
+          </Box>
+        </Stack>
 
-          <Stack direction="row" spacing={4} sx={{ mt: 5 }}>
-            {[
-              { k: '6+', v: 'Modules' },
-              { k: '24/7', v: 'Live activity' },
-              { k: '1', v: 'Source of truth' },
-            ].map((s) => (
-              <Box key={s.v}>
-                <Typography sx={{ fontSize: 32, fontWeight: 800 }}>{s.k}</Typography>
-                <Typography sx={{ opacity: 0.85, fontSize: 14 }}>{s.v}</Typography>
-              </Box>
-            ))}
+        {resetSent && (
+          <Alert severity="success" sx={{ mb: 2 }} onClose={() => setResetSent(false)}>
+            Check your email for a reset link, set a new password, then sign in here.
+          </Alert>
+        )}
+        {error && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {error}
+          </Alert>
+        )}
+
+        <Box
+          component="form"
+          onSubmit={handleSubmit}
+          noValidate
+          sx={{ bgcolor: 'background.paper', borderRadius: '14px', p: 2.5 }}
+        >
+          <Stack spacing={2}>
+            <TextField
+              fullWidth
+              label="Email"
+              type="email"
+              inputMode="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="username"
+              autoCapitalize="none"
+              autoFocus
+            />
+            <TextField
+              fullWidth
+              label="Password"
+              type={showPassword ? 'text' : 'password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      onClick={() => setShowPassword((v) => !v)}
+                      edge="end"
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
+            />
+            <Button
+              type="submit"
+              fullWidth
+              variant="contained"
+              color="primary"
+              size="large"
+              disabled={submitting || authLoading}
+            >
+              {submitting ? <CircularProgress size={22} color="inherit" aria-label="Signing in" /> : 'Sign In'}
+            </Button>
           </Stack>
         </Box>
-      </Box>
 
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          p: { xs: 3, md: 6 },
-        }}
-      >
-        <Card sx={{ width: '100%', maxWidth: 440, boxShadow: 4 }}>
-          <CardContent sx={{ p: { xs: 3, md: 4 } }}>
-            <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5 }}>
-              Sign in
-            </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-              Admin & super-admin accounts only.
-            </Typography>
+        <Divider sx={{ my: 2.5, color: 'text.secondary', fontSize: 13 }}>or</Divider>
 
-            {resetSent && (
-              <Alert severity="success" sx={{ mb: 2 }} onClose={() => setResetSent(false)}>
-                Reset link sent. Open it and set a new password, then come back here.
-              </Alert>
-            )}
-            {error && (
-              <Alert severity="error" sx={{ mb: 2 }}>
-                {error}
-              </Alert>
-            )}
+        <Button
+          fullWidth
+          variant="outlined"
+          size="large"
+          startIcon={<GoogleLogo />}
+          onClick={handleGoogle}
+          disabled={submitting || authLoading}
+          sx={{ bgcolor: 'background.paper', color: 'text.primary', '&:hover': { bgcolor: 'background.paper' } }}
+        >
+          Continue with Google
+        </Button>
 
-            <Box component="form" onSubmit={handleSubmit}>
-              <TextField
-                fullWidth
-                label="Email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                autoComplete="email"
-                autoFocus
-                margin="normal"
-                size="medium"
-              />
-              <TextField
-                fullWidth
-                label="Password"
-                type={showPassword ? 'text' : 'password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="current-password"
-                margin="normal"
-                size="medium"
-                InputProps={{
-                  endAdornment: (
-                    <InputAdornment position="end">
-                      <IconButton onClick={() => setShowPassword((v) => !v)} edge="end">
-                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                      </IconButton>
-                    </InputAdornment>
-                  ),
-                }}
-              />
-
-              <Button
-                type="submit"
-                fullWidth
-                variant="contained"
-                color="primary"
-                size="large"
-                disabled={submitting || authLoading}
-                sx={{ mt: 2.5, py: 1.4, fontSize: 16 }}
-              >
-                {submitting ? <CircularProgress size={22} color="inherit" /> : 'Sign in'}
-              </Button>
-            </Box>
-
-            <Divider sx={{ my: 2.5 }}>OR</Divider>
-
-            <Button
-              fullWidth
-              variant="outlined"
-              startIcon={<GoogleLogo />}
-              onClick={handleGoogle}
-              disabled={submitting || authLoading}
-              sx={{ py: 1.25 }}
-            >
-              Continue with Google
-            </Button>
-
-            <Box sx={{ mt: 2.5, textAlign: 'center' }}>
-              <Button
-                variant="text"
-                size="small"
-                disabled={resetLoading || submitting}
-                onClick={handleReset}
-              >
-                {resetLoading ? <CircularProgress size={16} /> : 'Send password reset link'}
-              </Button>
-            </Box>
-          </CardContent>
-        </Card>
+        <Box sx={{ mt: 2, textAlign: 'center' }}>
+          <Button variant="text" disabled={resetLoading || submitting} onClick={handleReset}>
+            {resetLoading ? <CircularProgress size={16} aria-label="Sending" /> : 'Forgot Password?'}
+          </Button>
+        </Box>
       </Box>
     </Box>
   );

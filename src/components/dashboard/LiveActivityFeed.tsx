@@ -150,14 +150,14 @@ function FeedToast({
         sx={{
           px: 1.5,
           py: 0.85,
-          background: `linear-gradient(90deg, ${alpha(accent, 0.18)} 0%, transparent 72%)`,
+          bgcolor: alpha(accent, 0.08),
           borderBottom: `1px solid ${alpha(accent, 0.12)}`,
         }}
       >
         <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
           <Stack direction="row" alignItems="center" spacing={0.75}>
             {isSale ? <IndianRupee size={15} color={accent} /> : <BookmarkCheck size={15} color={accent} />}
-            <Typography sx={{ fontSize: 11, fontWeight: 800, letterSpacing: 1.1, color: accent }}>
+            <Typography sx={{ fontSize: 11, fontWeight: 700, letterSpacing: 1.1, color: accent }}>
               {isSale ? 'NEW SALE' : 'NEW BOOKING'}
             </Typography>
           </Stack>
@@ -167,7 +167,7 @@ function FeedToast({
         </Stack>
       </Box>
       <Box sx={{ px: 1.5, py: 1.15 }}>
-        <Typography sx={{ fontWeight: 800, fontSize: 20, letterSpacing: -0.4, color: accent, lineHeight: 1.1 }}>
+        <Typography sx={{ fontWeight: 700, fontSize: 20, letterSpacing: -0.4, color: accent, lineHeight: 1.1 }}>
           {formatINR(item.amount)}
         </Typography>
         <Typography sx={{ fontWeight: 700, fontSize: 14, mt: 0.5 }} noWrap>

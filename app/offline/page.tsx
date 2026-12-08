@@ -26,8 +26,8 @@ export default function OfflinePage() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            background: `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.primary.dark})`,
-            color: '#fff',
+            bgcolor: 'action.hover',
+            color: 'text.secondary',
           }}
         >
           <WifiOff size={36} />

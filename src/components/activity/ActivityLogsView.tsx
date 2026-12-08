@@ -116,7 +116,7 @@ export default function ActivityLogsView() {
   return (
     <Stack spacing={3}>
       <Box>
-        <Typography variant="h4" sx={{ fontWeight: 800 }}>User Activity Tracking</Typography>
+        <Typography variant="h4" sx={{ fontWeight: 700 }}>User Activity Tracking</Typography>
         <Typography color="text.secondary">Audit trail showing exactly how many actions were taken and by which users.</Typography>
       </Box>
 

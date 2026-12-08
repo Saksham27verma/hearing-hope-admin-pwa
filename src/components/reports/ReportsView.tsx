@@ -351,7 +351,7 @@ export default function ReportsView() {
     <Stack spacing={2.5}>
       <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
         <Box>
-          <Typography variant="h4" sx={{ fontWeight: 900, fontSize: { xs: 25, md: 34 } }}>Business Reports</Typography>
+          <Typography variant="h4" sx={{ fontWeight: 700, fontSize: { xs: 25, md: 34 } }}>Business Reports</Typography>
           <Typography color="text.secondary" sx={{ fontSize: { xs: 13, md: 15 } }}>CRM-grade Sales, Booked, Telecaller and Profit reports built for mobile checks.</Typography>
         </Box>
         <TextField select size="small" label="Range" value={preset} onChange={(e) => setPreset(e.target.value as any)} sx={{ minWidth: { xs: 132, md: 190 } }}>
@@ -381,18 +381,18 @@ export default function ReportsView() {
           {salesView !== 'records' ? (
             <Grid container spacing={2}>
               <Grid item xs={12} md={5}>
-                <Card variant="outlined"><CardContent><Typography fontWeight={800} mb={2}>{salesView} wise sales</Typography><Box sx={{ height: 280 }}><ResponsiveContainer width="100%" height="100%"><BarChart data={groupedSales.slice(0, 8)} layout="vertical"><CartesianGrid strokeDasharray="3 3" /><XAxis type="number" tickFormatter={(v) => `₹${Math.round(Number(v) / 1000)}k`} /><YAxis type="category" width={96} dataKey="name" tick={{ fontSize: 11 }} /><ChartTooltip formatter={(v: any) => formatINR(Number(v))} /><Bar dataKey="sales" fill="#EE6417" radius={[0, 8, 8, 0]} /></BarChart></ResponsiveContainer></Box></CardContent></Card>
+                <Card variant="outlined"><CardContent><Typography fontWeight={700} mb={2}>{salesView} wise sales</Typography><Box sx={{ height: 280 }}><ResponsiveContainer width="100%" height="100%"><BarChart data={groupedSales.slice(0, 8)} layout="vertical"><CartesianGrid strokeDasharray="3 3" /><XAxis type="number" tickFormatter={(v) => `₹${Math.round(Number(v) / 1000)}k`} /><YAxis type="category" width={96} dataKey="name" tick={{ fontSize: 11 }} /><ChartTooltip formatter={(v: any) => formatINR(Number(v))} /><Bar dataKey="sales" fill="#EE6417" radius={[0, 8, 8, 0]} /></BarChart></ResponsiveContainer></Box></CardContent></Card>
               </Grid>
               <Grid item xs={12} md={7}>
                 <Stack spacing={1.2}>
                   {groupedSales.map((r) => (
-                    <Card key={r.name} variant="outlined"><CardContent sx={{ py: 1.5 }}><Stack direction="row" justifyContent="space-between" gap={2}><Box><Typography fontWeight={800}>{r.name}</Typography><Typography variant="caption" color="text.secondary">{r.invoices} records • Discount {r.avgDiscountPct.toFixed(1)}%</Typography></Box><Box textAlign="right"><Typography fontWeight={900}>{formatINR(r.sales)}</Typography><Typography variant="caption" color="text.secondary">Paid {formatINR(r.paid)}</Typography></Box></Stack></CardContent></Card>
+                    <Card key={r.name} variant="outlined"><CardContent sx={{ py: 1.5 }}><Stack direction="row" justifyContent="space-between" gap={2}><Box><Typography fontWeight={700}>{r.name}</Typography><Typography variant="caption" color="text.secondary">{r.invoices} records • Discount {r.avgDiscountPct.toFixed(1)}%</Typography></Box><Box textAlign="right"><Typography fontWeight={700}>{formatINR(r.sales)}</Typography><Typography variant="caption" color="text.secondary">Paid {formatINR(r.paid)}</Typography></Box></Stack></CardContent></Card>
                   ))}
                 </Stack>
               </Grid>
             </Grid>
           ) : (
-            <Card variant="outlined"><CardContent><Stack direction="row" justifyContent="space-between" mb={1}><Typography fontWeight={800}>All sales records</Typography><Button size="small" onClick={() => exportRows('sales', salesRows)}>Export</Button></Stack><Box sx={{ height: { xs: 520, md: 640 } }}><DataGrid rows={salesRows} columns={salesRecordColumns} pageSizeOptions={[25, 50, 100]} initialState={{ pagination: { paginationModel: { pageSize: 25 } } }} sx={{ border: 0 }} /></Box></CardContent></Card>
+            <Card variant="outlined"><CardContent><Stack direction="row" justifyContent="space-between" mb={1}><Typography fontWeight={700}>All sales records</Typography><Button size="small" onClick={() => exportRows('sales', salesRows)}>Export</Button></Stack><Box sx={{ height: { xs: 520, md: 640 } }}><DataGrid rows={salesRows} columns={salesRecordColumns} pageSizeOptions={[25, 50, 100]} initialState={{ pagination: { paginationModel: { pageSize: 25 } } }} sx={{ border: 0 }} /></Box></CardContent></Card>
           )}
         </Stack>
       )}
@@ -738,8 +738,8 @@ export default function ReportsView() {
             <Grid item xs={6} md={3}><KpiCard title="Booked" value={formatNumber(callerStats.reduce((s, r) => s + r.booked, 0))} subtitle="Converted" icon={BookOpenCheck} tone="success" /></Grid>
             <Grid item xs={6} md={3}><KpiCard title="Overdue" value={formatNumber(callerStats.reduce((s, r) => s + r.overdue, 0))} subtitle="Missed due calls" icon={TrendingUp} tone="warning" /></Grid>
           </Grid>
-          <Card variant="outlined"><CardContent><Typography fontWeight={800} mb={2}>Daily Call Trend</Typography><Box sx={{ height: 260 }}><ResponsiveContainer width="100%" height="100%"><BarChart data={callSeries}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="label" /><YAxis allowDecimals={false} /><ChartTooltip /><Bar dataKey="calls" fill="#EE6417" /><Bar dataKey="booked" fill="#3aa986" /></BarChart></ResponsiveContainer></Box></CardContent></Card>
-          <Stack spacing={1.2}>{callerStats.map((r) => <Card key={r.name} variant="outlined"><CardContent sx={{ py: 1.5 }}><Stack direction="row" justifyContent="space-between"><Box><Typography fontWeight={800}>{r.name}</Typography><Typography variant="caption" color="text.secondary">{r.connected} connected • {r.dueToday} due today • {r.overdue} overdue</Typography></Box><Box textAlign="right"><Typography fontWeight={900}>{r.calls}</Typography><Typography variant="caption">{r.conversionPct.toFixed(1)}% conv.</Typography></Box></Stack></CardContent></Card>)}</Stack>
+          <Card variant="outlined"><CardContent><Typography fontWeight={700} mb={2}>Daily Call Trend</Typography><Box sx={{ height: 260 }}><ResponsiveContainer width="100%" height="100%"><BarChart data={callSeries}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="label" /><YAxis allowDecimals={false} /><ChartTooltip /><Bar dataKey="calls" fill="#EE6417" /><Bar dataKey="booked" fill="#3aa986" /></BarChart></ResponsiveContainer></Box></CardContent></Card>
+          <Stack spacing={1.2}>{callerStats.map((r) => <Card key={r.name} variant="outlined"><CardContent sx={{ py: 1.5 }}><Stack direction="row" justifyContent="space-between"><Box><Typography fontWeight={700}>{r.name}</Typography><Typography variant="caption" color="text.secondary">{r.connected} connected • {r.dueToday} due today • {r.overdue} overdue</Typography></Box><Box textAlign="right"><Typography fontWeight={700}>{r.calls}</Typography><Typography variant="caption">{r.conversionPct.toFixed(1)}% conv.</Typography></Box></Stack></CardContent></Card>)}</Stack>
         </Stack>
       )}
 
@@ -753,7 +753,7 @@ export default function ReportsView() {
             <Grid item xs={6} md={3}><KpiCard title="Expenses" value={formatINR(profit.totalOperatingExpenses || 0)} subtitle="Operating" icon={Building2} tone="warning" /></Grid>
             <Grid item xs={6} md={3}><KpiCard title="Net Profit" value={formatINR(profit.netProfit || 0)} subtitle="Final" icon={BarChart3} tone={(profit.netProfit || 0) >= 0 ? 'success' : 'warning'} /></Grid>
           </Grid>}
-          {profit?.centerRows && <Card variant="outlined"><CardContent><Typography fontWeight={800} mb={2}>Center profitability</Typography><Stack spacing={1}>{profit.centerRows.map((r: any) => <Card key={r.centerId || r.centerName} variant="outlined"><CardContent sx={{ py: 1.2 }}><Stack direction="row" justifyContent="space-between"><Typography fontWeight={800}>{r.centerName || r.centerId}</Typography><Typography fontWeight={900}>{formatINR(r.netProfit || r.grossProfit || 0)}</Typography></Stack></CardContent></Card>)}</Stack></CardContent></Card>}
+          {profit?.centerRows && <Card variant="outlined"><CardContent><Typography fontWeight={700} mb={2}>Center profitability</Typography><Stack spacing={1}>{profit.centerRows.map((r: any) => <Card key={r.centerId || r.centerName} variant="outlined"><CardContent sx={{ py: 1.2 }}><Stack direction="row" justifyContent="space-between"><Typography fontWeight={700}>{r.centerName || r.centerId}</Typography><Typography fontWeight={700}>{formatINR(r.netProfit || r.grossProfit || 0)}</Typography></Stack></CardContent></Card>)}</Stack></CardContent></Card>}
         </Stack>
       )}
     </Stack>

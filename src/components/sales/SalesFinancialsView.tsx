@@ -86,11 +86,11 @@ function SectionBlock({ title, children }: { title: string; children: ReactNode 
     <Box>
       <Typography
         variant="overline"
-        sx={{ fontWeight: 800, letterSpacing: 1.2, color: 'text.secondary', display: 'block', mb: 1 }}
+        sx={{ fontWeight: 700, letterSpacing: 1.2, color: 'text.secondary', display: 'block', mb: 1 }}
       >
         {title}
       </Typography>
-      <Card variant="outlined" sx={{ borderRadius: 3, borderColor: 'divider', boxShadow: 'none' }}>
+      <Card variant="outlined" sx={{ borderRadius: '14px', borderColor: 'divider', boxShadow: 'none' }}>
         <CardContent sx={{ py: 0.5, px: 2, '&:last-child': { pb: 1 } }}>{children}</CardContent>
       </Card>
     </Box>
@@ -121,7 +121,7 @@ function InvoiceMobileCard({
       variant="outlined"
       onClick={onOpen}
       sx={{
-        borderRadius: 3,
+        borderRadius: '14px',
         borderColor: 'divider',
         bgcolor: 'background.paper',
         boxShadow: 'none',
@@ -167,7 +167,7 @@ function InvoiceMobileCard({
           </Box>
 
           <Stack alignItems="flex-end" spacing={0.75} flexShrink={0} onClick={(e) => e.stopPropagation()}>
-            <Typography sx={{ fontWeight: 800, fontSize: 16, color: 'text.primary', letterSpacing: -0.3 }}>
+            <Typography sx={{ fontWeight: 700, fontSize: 16, color: 'text.primary', letterSpacing: -0.3 }}>
               {formatINR(row.total)}
             </Typography>
             <Stack direction="row" spacing={0.25} alignItems="center">
@@ -229,7 +229,7 @@ function InvoiceDetailPanel({
             </Typography>
             <Typography
               sx={{
-                fontWeight: 800,
+                fontWeight: 700,
                 fontFamily: 'ui-monospace, monospace',
                 fontSize: 15,
                 color: 'text.primary',
@@ -260,19 +260,19 @@ function InvoiceDetailPanel({
           <Box
             sx={{
               p: 2,
-              borderRadius: 3,
+              borderRadius: '14px',
               border: 1,
               borderColor: 'divider',
               bgcolor: alpha(theme.palette.primary.main, 0.03),
             }}
           >
-            <Typography sx={{ fontWeight: 800, fontSize: 20, lineHeight: 1.2 }}>{row.customerName}</Typography>
+            <Typography sx={{ fontWeight: 700, fontSize: 20, lineHeight: 1.2 }}>{row.customerName}</Typography>
             <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mt: 1.5 }}>
               <Box>
                 <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
                   Invoice total
                 </Typography>
-                <Typography sx={{ fontWeight: 800, fontSize: 26, letterSpacing: -0.5, mt: 0.25 }}>
+                <Typography sx={{ fontWeight: 700, fontSize: 26, letterSpacing: -0.5, mt: 0.25 }}>
                   {formatINR(row.total)}
                 </Typography>
               </Box>
@@ -345,7 +345,7 @@ function InvoiceDetailPanel({
                         </Typography>
                       ) : null}
                     </Box>
-                    <Typography variant="body2" sx={{ fontWeight: 800, flexShrink: 0 }}>
+                    <Typography variant="body2" sx={{ fontWeight: 700, flexShrink: 0 }}>
                       {formatINR(p.amount)}
                     </Typography>
                   </Stack>
@@ -475,7 +475,7 @@ export default function SalesFinancialsView() {
         <Chip size="small" label={`${row.paymentHistory.length} payment${row.paymentHistory.length === 1 ? '' : 's'}`} sx={{ alignSelf: 'flex-start', height: 22, fontWeight: 700 }} />
         {row.paymentHistory.slice(0, 3).map((p, idx) => (
           <Typography key={idx} variant="caption" component="div" sx={{ lineHeight: 1.35 }}>
-            <Box component="span" sx={{ fontWeight: 800 }}>{formatINR(p.amount)}</Box>
+            <Box component="span" sx={{ fontWeight: 700 }}>{formatINR(p.amount)}</Box>
             {p.mode && p.mode !== '—' ? ` · ${p.mode}` : ''}
             {p.referenceNumber ? ` · ${p.referenceNumber}` : ''}
             {p.date ? <Typography component="span" display="block" variant="caption" color="text.secondary">{p.date}</Typography> : null}
@@ -488,7 +488,7 @@ export default function SalesFinancialsView() {
   const columns: GridColDef<NormalizedSaleRow>[] = [
     { field: 'invoiceNumber', headerName: 'Invoice #', minWidth: 150, flex: 0.8, renderCell: (p) => <Typography sx={{ fontWeight: 700 }}>{p.row.invoiceNumber}</Typography> },
     { field: 'invoiceDate', headerName: 'Date', minWidth: 130, valueGetter: (_v, row) => { const d = getSaleDate(row); return d ? d.toLocaleDateString('en-IN') : '—'; } },
-    { field: 'customerName', headerName: 'Customer', minWidth: 220, flex: 1.1, renderCell: (p) => (<Box><Typography variant="body2" sx={{ fontWeight: 800 }}>{p.row.customerName}</Typography><Typography variant="caption" color="text.secondary">{p.row.phone || '—'}</Typography></Box>) },
+    { field: 'customerName', headerName: 'Customer', minWidth: 220, flex: 1.1, renderCell: (p) => (<Box><Typography variant="body2" sx={{ fontWeight: 700 }}>{p.row.customerName}</Typography><Typography variant="caption" color="text.secondary">{p.row.phone || '—'}</Typography></Box>) },
     { field: 'source', headerName: 'Reference', minWidth: 170, valueGetter: (_v, row) => row.source || '—' },
     { field: 'centerId', headerName: 'Center', minWidth: 160, valueGetter: (_v, row) => row.centerName },
     { field: 'paymentHistory', headerName: 'Patient payments', minWidth: 230, renderCell: (p) => paymentHistoryBlock(p.row) },
@@ -546,16 +546,15 @@ export default function SalesFinancialsView() {
                 sx={{
                   height: '100%',
                   border: 0,
-                  borderRadius: 4,
+                  borderRadius: '14px',
                   overflow: 'hidden',
-                  background: `linear-gradient(145deg, ${alpha(item.color, 0.18)}, ${alpha(item.color, 0.04)} 55%, ${theme.palette.background.paper})`,
-                  boxShadow: `0 12px 28px ${alpha(item.color, 0.14)}`,
+                  bgcolor: 'background.paper',
                 }}
               >
                 <CardContent sx={{ p: { xs: 1.5, md: 2.2 } }}>
                   <Stack direction="row" justifyContent="space-between" alignItems="flex-start">
                     <Box>
-                      <Typography sx={{ fontSize: 10, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.45, color: 'text.secondary' }}>
+                      <Typography sx={{ fontSize: 12, fontWeight: 600, color: 'text.secondary' }}>
                         {item.title}
                       </Typography>
                       <Typography sx={{ mt: 0.35, fontWeight: 950, fontSize: { xs: 18, md: 26 }, lineHeight: 1.05 }} noWrap>
@@ -589,7 +588,7 @@ export default function SalesFinancialsView() {
       <Card
         variant="outlined"
         sx={{
-          borderRadius: 4,
+          borderRadius: '14px',
           borderColor: alpha(theme.palette.primary.main, 0.12),
           overflow: 'hidden',
         }}
@@ -624,7 +623,7 @@ export default function SalesFinancialsView() {
                   color={preset === p ? 'primary' : 'default'}
                   variant={preset === p ? 'filled' : 'outlined'}
                   onClick={() => setPreset(p)}
-                  sx={{ fontWeight: 800, flexShrink: 0 }}
+                  sx={{ fontWeight: 700, flexShrink: 0 }}
                 />
               ))}
             </Stack>
@@ -637,7 +636,7 @@ export default function SalesFinancialsView() {
                   color={status === s ? 'primary' : 'default'}
                   variant={status === s ? 'filled' : 'outlined'}
                   onClick={() => setStatus(s)}
-                  sx={{ fontWeight: 800, flexShrink: 0 }}
+                  sx={{ fontWeight: 700, flexShrink: 0 }}
                 />
               ))}
             </Stack>

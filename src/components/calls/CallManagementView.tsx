@@ -82,7 +82,7 @@ export default function CallManagementView() {
   return (
     <Stack spacing={3}>
       <Box>
-        <Typography variant="h4" sx={{ fontWeight: 800 }}>Call Management</Typography>
+        <Typography variant="h4" sx={{ fontWeight: 700 }}>Call Management</Typography>
         <Typography color="text.secondary">Monitor telecalling follow-ups, conversion funnel and user-wise call activity.</Typography>
       </Box>
 

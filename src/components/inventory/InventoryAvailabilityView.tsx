@@ -150,7 +150,7 @@ export default function InventoryAvailabilityView() {
   return (
     <Stack spacing={2.5}>
       <Box>
-        <Typography variant="h4" sx={{ fontWeight: 900, fontSize: { xs: 25, md: 34 } }}>Stock Analytics</Typography>
+        <Typography variant="h4" sx={{ fontWeight: 700, fontSize: { xs: 25, md: 34 } }}>Stock Analytics</Typography>
         <Typography color="text.secondary">CRM-style stock analytics: live in-stock quantity by center, company, and product category.</Typography>
       </Box>
 
@@ -187,18 +187,18 @@ export default function InventoryAvailabilityView() {
           <Stack spacing={1.2}>
             <Stack direction="row" alignItems="center" spacing={1}>
               <MapPin size={18} />
-              <Typography fontWeight={800}>Center Heatmap</Typography>
+              <Typography fontWeight={700}>Center Heatmap</Typography>
             </Stack>
             {byCenter.map((r) => (
               <Card key={r.id} variant="outlined">
                 <CardContent sx={{ py: 1.4 }}>
                   <Stack direction="row" justifyContent="space-between" alignItems="center" gap={2}>
                     <Box>
-                      <Typography fontWeight={800}>{r.name}</Typography>
+                      <Typography fontWeight={700}>{r.name}</Typography>
                       <Typography variant="caption" color="text.secondary">{r.total} total • Sold {r.sold}</Typography>
                     </Box>
                     <Box textAlign="right">
-                      <Typography fontWeight={900}>{r.inStock}</Typography>
+                      <Typography fontWeight={700}>{r.inStock}</Typography>
                       <Typography variant="caption">{formatINR(r.value)}</Typography>
                     </Box>
                   </Stack>
@@ -213,7 +213,7 @@ export default function InventoryAvailabilityView() {
           <Stack spacing={1.2}>
             <Stack direction="row" alignItems="center" spacing={1}>
               <Factory size={18} />
-              <Typography fontWeight={800}>Stock Position by Company</Typography>
+              <Typography fontWeight={700}>Stock Position by Company</Typography>
             </Stack>
             <Grid container spacing={1.2}>
               {byCompany.map((r) => (
@@ -222,14 +222,14 @@ export default function InventoryAvailabilityView() {
                     <CardContent sx={{ py: 1.4 }}>
                       <Stack direction="row" justifyContent="space-between">
                         <Box>
-                          <Typography fontWeight={900}>{r.name}</Typography>
+                          <Typography fontWeight={700}>{r.name}</Typography>
                           <Typography variant="caption" color="text.secondary">{r.total} total rows</Typography>
                         </Box>
                         <Chip label={`${r.inStock} in stock`} color="success" size="small" />
                       </Stack>
                       <Stack direction="row" justifyContent="space-between" sx={{ mt: 1 }}>
                         <Typography variant="caption">Sold {r.sold}</Typography>
-                        <Typography variant="caption" fontWeight={800}>{formatINR(r.value)}</Typography>
+                        <Typography variant="caption" fontWeight={700}>{formatINR(r.value)}</Typography>
                       </Stack>
                     </CardContent>
                   </Card>
@@ -241,19 +241,19 @@ export default function InventoryAvailabilityView() {
 
         <Grid item xs={12}>
           <Stack spacing={1.2}>
-            <Typography fontWeight={800}>Stock by Category</Typography>
+            <Typography fontWeight={700}>Stock by Category</Typography>
             <Grid container spacing={1.2}>
               {byCategory.map((r) => (
                 <Grid item xs={12} sm={6} md={4} key={r.name}>
                   <Card variant="outlined" onClick={() => setCategory(category === r.name ? 'all' : r.name)} sx={{ cursor: 'pointer', borderColor: category === r.name ? 'primary.main' : 'divider' }}>
                     <CardContent>
                       <Stack direction="row" justifyContent="space-between">
-                        <Typography fontWeight={900}>{r.name}</Typography>
+                        <Typography fontWeight={700}>{r.name}</Typography>
                         <Chip size="small" color="success" variant="outlined" label={`${r.count} items`} />
                       </Stack>
                       <Stack direction="row" justifyContent="space-between" sx={{ mt: 1 }}>
                         <Typography variant="caption">Dealer value</Typography>
-                        <Typography variant="caption" fontWeight={900}>{formatINR(r.value)}</Typography>
+                        <Typography variant="caption" fontWeight={700}>{formatINR(r.value)}</Typography>
                       </Stack>
                     </CardContent>
                   </Card>
@@ -265,7 +265,7 @@ export default function InventoryAvailabilityView() {
 
         <Grid item xs={12}>
           <Stack spacing={1.2}>
-            <Typography fontWeight={800}>Products in stock</Typography>
+            <Typography fontWeight={700}>Products in stock</Typography>
             {productGroups.slice(0, 150).map((group) => {
               const expanded = expandedProduct === group.key;
               return (
@@ -273,7 +273,7 @@ export default function InventoryAvailabilityView() {
                 <CardContent sx={{ py: 1.4 }}>
                   <Stack direction="row" justifyContent="space-between" gap={2} alignItems="flex-start">
                     <Box sx={{ minWidth: 0 }}>
-                      <Typography fontWeight={900} noWrap>{group.productName}</Typography>
+                      <Typography fontWeight={700} noWrap>{group.productName}</Typography>
                       <Typography variant="caption" color="text.secondary">{group.company} • {group.category}</Typography>
                       <Stack direction="row" flexWrap="wrap" gap={0.6} sx={{ mt: 1 }}>
                         {Array.from(group.centers.entries()).slice(0, 4).map(([name, qty]) => (
@@ -282,7 +282,7 @@ export default function InventoryAvailabilityView() {
                       </Stack>
                     </Box>
                     <Box textAlign="right">
-                      <Typography fontWeight={900} fontSize={24}>{group.available}</Typography>
+                      <Typography fontWeight={700} fontSize={24}>{group.available}</Typography>
                       <Typography variant="caption" color="text.secondary">qty</Typography>
                     </Box>
                   </Stack>
@@ -313,7 +313,7 @@ export default function InventoryAvailabilityView() {
                             <Typography variant="body2" fontWeight={700}>{detail.centerName}</Typography>
                             {detail.serial && <Typography variant="caption">Serial: {detail.serial}</Typography>}
                           </Box>
-                          <Typography fontWeight={900}>{detail.available}</Typography>
+                          <Typography fontWeight={700}>{detail.available}</Typography>
                         </Box>
                       ))}
                     </Stack>

@@ -1,18 +1,26 @@
 'use client';
 
 import { useMemo } from 'react';
-import { FormControl, MenuItem, Select, Chip, Tooltip } from '@mui/material';
-import { alpha, useTheme } from '@mui/material/styles';
-import { Building2 } from 'lucide-react';
+import { MenuItem, Select, Stack, Tooltip, Typography } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
+import { Building2, Lock } from 'lucide-react';
 import { useCenterScope } from '@/lib/hooks/useCenterScope';
 import { useCollection } from '@/lib/hooks/useCollection';
 import { COLLECTIONS, type CenterDoc } from '@/lib/firestore/queries';
 import type { HeaderChromeTone } from './headerUi';
 
-export default function CenterScopePicker({ tone = 'light' }: { tone?: HeaderChromeTone }) {
+interface CenterScopePickerProps {
+  /** @deprecated The bar has one material now; kept for compatibility. */
+  tone?: HeaderChromeTone;
+  fullWidth?: boolean;
+}
+
+/**
+ * Pop-up button that scopes every screen to one center (or all of them).
+ * Styled as a gray-filled capsule, the standard look for a pop-up button in a bar.
+ */
+export default function CenterScopePicker({ fullWidth = false }: CenterScopePickerProps) {
   const theme = useTheme();
-  const isDark = tone === 'dark';
-  const isSoft = tone === 'soft';
   const { effectiveCenterId, setEffectiveCenterId, allowedCenterIds, canSelectGlobal, lockedCenterId } =
     useCenterScope();
   const { data: centers } = useCollection<CenterDoc>(COLLECTIONS.centers);
@@ -26,76 +34,60 @@ export default function CenterScopePicker({ tone = 'light' }: { tone?: HeaderChr
   }, [centers, allowedCenterIds]);
 
   const currentName = useMemo(() => {
-    if (!effectiveCenterId) return 'All centers';
+    if (!effectiveCenterId) return 'All Centers';
     return centers.find((c) => c.id === effectiveCenterId)?.name || effectiveCenterId;
   }, [effectiveCenterId, centers]);
 
+  const fillSx = {
+    height: 36,
+    borderRadius: 999,
+    bgcolor: theme.palette.mode === 'light' ? 'rgba(118,118,128,0.12)' : 'rgba(118,118,128,0.24)',
+    '@media (pointer: coarse)': { height: 44 },
+  } as const;
+
   if (lockedCenterId) {
     return (
-      <Tooltip title="Your account is locked to this center">
-        <Chip
-          icon={<Building2 size={14} />}
-          label={currentName}
-          size="small"
-          variant="outlined"
-          sx={{
-            height: 36,
-            borderRadius: 1.25,
-            px: 0.5,
-            fontWeight: 600,
-            borderColor: isDark ? alpha('#fff', 0.2) : alpha(theme.palette.primary.main, isSoft ? 0.25 : 0.4),
-            bgcolor: isDark ? alpha('#fff', 0.06) : isSoft ? alpha('#fff', 0.7) : undefined,
-            color: isDark ? '#fff' : 'primary.main',
-          }}
-        />
+      <Tooltip title="Your account is limited to this center">
+        <Stack
+          direction="row"
+          alignItems="center"
+          spacing={0.75}
+          sx={{ ...fillSx, px: 1.5, width: fullWidth ? '100%' : 'auto' }}
+        >
+          <Lock size={14} color={theme.palette.text.secondary} aria-hidden />
+          <Typography sx={{ fontSize: 14, fontWeight: 600 }} noWrap>
+            {currentName}
+          </Typography>
+        </Stack>
       </Tooltip>
     );
   }
 
   return (
-    <FormControl size="small">
-      <Select
-        value={effectiveCenterId ?? ''}
-        displayEmpty
-        onChange={(e) => setEffectiveCenterId(e.target.value ? String(e.target.value) : null)}
-        startAdornment={
-          <Building2
-            size={16}
-            style={{
-              marginRight: 6,
-              color: isDark ? alpha('#fff', 0.7) : theme.palette.text.secondary,
-            }}
-          />
-        }
-        sx={{
-          minWidth: 180,
-          height: 40,
-          borderRadius: 1.25,
-          fontWeight: 600,
-          color: isDark ? '#fff' : 'inherit',
-          bgcolor: isDark
-            ? alpha('#fff', 0.06)
-            : isSoft
-              ? alpha('#fff', 0.75)
-              : alpha(theme.palette.primary.main, 0.04),
-          border: `1px solid ${
-            isDark ? alpha('#fff', 0.14) : isSoft ? alpha('#0f172a', 0.08) : alpha(theme.palette.divider, 0.9)
-          }`,
-          '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
-          '&:hover': {
-            bgcolor: isDark ? alpha('#fff', 0.1) : alpha(theme.palette.primary.main, 0.08),
-          },
-          '& .MuiSelect-select': { display: 'flex', alignItems: 'center' },
-          '& .MuiSvgIcon-root': { color: isDark ? alpha('#fff', 0.75) : 'inherit' },
-        }}
-      >
-        {canSelectGlobal && <MenuItem value="">All centers (global)</MenuItem>}
-        {options.map((c) => (
-          <MenuItem key={c.id} value={c.id}>
-            {c.name || c.id}
-          </MenuItem>
-        ))}
-      </Select>
-    </FormControl>
+    <Select
+      size="small"
+      value={effectiveCenterId ?? ''}
+      displayEmpty
+      fullWidth={fullWidth}
+      inputProps={{ 'aria-label': 'Center' }}
+      onChange={(e) => setEffectiveCenterId(e.target.value ? String(e.target.value) : null)}
+      renderValue={() => currentName}
+      startAdornment={<Building2 size={16} style={{ marginRight: 8, flexShrink: 0, color: theme.palette.text.secondary }} aria-hidden />}
+      sx={{
+        ...fillSx,
+        minWidth: fullWidth ? undefined : 180,
+        fontSize: 14,
+        fontWeight: 600,
+        '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
+        '& .MuiSelect-select': { display: 'flex', alignItems: 'center', py: 0 },
+      }}
+    >
+      {canSelectGlobal && <MenuItem value="">All Centers</MenuItem>}
+      {options.map((c) => (
+        <MenuItem key={c.id} value={c.id}>
+          {c.name || c.id}
+        </MenuItem>
+      ))}
+    </Select>
   );
 }

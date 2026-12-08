@@ -25,10 +25,10 @@ export default function MobileReportCard({
       <CardContent sx={{ p: 1.6, '&:last-child': { pb: 1.6 } }}>
         <Stack direction="row" justifyContent="space-between" gap={1.5}>
           <Box sx={{ minWidth: 0 }}>
-            <Typography fontWeight={900} noWrap>{title}</Typography>
+            <Typography fontWeight={700} noWrap>{title}</Typography>
             {subtitle && <Typography variant="caption" color="text.secondary">{subtitle}</Typography>}
           </Box>
-          {amount && <Typography fontWeight={900} color="primary.main">{amount}</Typography>}
+          {amount && <Typography fontWeight={700} color="primary.main">{amount}</Typography>}
         </Stack>
         {(status || metrics?.length) && (
           <Stack direction="row" flexWrap="wrap" gap={0.8} sx={{ mt: 1 }}>

@@ -52,13 +52,13 @@ export default function InstallPwaButton() {
     <Tooltip title="Install Hope Admin">
       <Button
         size="small"
-        variant="outlined"
+        variant="text"
         color="primary"
         startIcon={<Download size={16} />}
         onClick={handleInstall}
-        sx={{ display: { xs: 'none', sm: 'inline-flex' }, height: 36 }}
+        sx={{ display: { xs: 'none', sm: 'inline-flex' } }}
       >
-        Install
+        Install App
       </Button>
     </Tooltip>
   );

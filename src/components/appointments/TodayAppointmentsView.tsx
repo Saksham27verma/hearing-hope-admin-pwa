@@ -263,7 +263,7 @@ export default function TodayAppointmentsView() {
     <Stack spacing={3}>
       <Stack direction={{ xs: 'column', md: 'row' }} alignItems={{ md: 'center' }} justifyContent="space-between" gap={2}>
         <Box>
-          <Typography variant="h4" sx={{ fontWeight: 800 }}>Appointments & Bookings</Typography>
+          <Typography variant="h4" sx={{ fontWeight: 700 }}>Appointments & Bookings</Typography>
           <Typography color="text.secondary">Daily booking tracker with completion, cancellation and reschedule workflows.</Typography>
         </Box>
         <TextField type="date" label="Tracker date" size="small" value={date} onChange={(e) => setDate(e.target.value)} InputLabelProps={{ shrink: true }} />
@@ -280,14 +280,13 @@ export default function TodayAppointmentsView() {
                   height: '100%',
                   border: 0,
                   overflow: 'hidden',
-                  background: `linear-gradient(145deg, ${alpha(item.color, 0.16)}, ${alpha(item.color, 0.045)} 54%, ${theme.palette.background.paper})`,
-                  boxShadow: `0 14px 32px ${alpha(item.color, 0.12)}`,
+                  bgcolor: 'background.paper',
                 }}
               >
                 <CardContent sx={{ p: { xs: 1.6, md: 2.2 } }}>
                   <Stack direction="row" alignItems="flex-start" justifyContent="space-between" gap={1}>
                     <Box>
-                      <Typography color="text.secondary" sx={{ fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.4 }}>
+                      <Typography color="text.secondary" sx={{ fontSize: 13, fontWeight: 600 }}>
                         {item.title}
                       </Typography>
                       <Typography sx={{ mt: 0.4, fontSize: { xs: 27, md: 34 }, lineHeight: 1, fontWeight: 950 }}>
@@ -320,7 +319,7 @@ export default function TodayAppointmentsView() {
                 color={tab === s ? 'primary' : 'default'}
                 variant={tab === s ? 'filled' : 'outlined'}
                 onClick={() => setTab(s)}
-                sx={{ fontWeight: 800, px: 0.5 }}
+                sx={{ fontWeight: 700, px: 0.5 }}
               />
             ))}
           </Stack>
@@ -339,10 +338,9 @@ export default function TodayAppointmentsView() {
                     setRescheduleDate(format(d, "yyyy-MM-dd'T'HH:mm"));
                   }}
                   sx={{
-                    borderRadius: 4,
-                    borderColor: alpha(theme.palette.primary.main, 0.18),
-                    background: `linear-gradient(160deg, ${alpha(theme.palette.primary.main, 0.08)}, ${theme.palette.background.paper} 42%)`,
-                    boxShadow: `0 12px 30px ${alpha(theme.palette.common.black, theme.palette.mode === 'dark' ? 0.28 : 0.07)}`,
+                    borderRadius: '14px',
+                    border: 'none',
+                    bgcolor: 'background.paper',
                   }}
                 >
                   <CardContent sx={{ p: 1.8 }}>
@@ -360,14 +358,14 @@ export default function TodayAppointmentsView() {
                           </Typography>
                         </Box>
                       </Stack>
-                      <Chip size="small" label={label} color={statusTone(label)} variant="outlined" sx={{ fontWeight: 800 }} />
+                      <Chip size="small" label={label} color={statusTone(label)} variant="outlined" sx={{ fontWeight: 700 }} />
                     </Stack>
 
                     <Box
                       sx={{
                         mt: 1.6,
                         p: 1.2,
-                        borderRadius: 3,
+                        borderRadius: '14px',
                         bgcolor: alpha(theme.palette.primary.main, 0.075),
                         display: 'flex',
                         alignItems: 'center',
@@ -375,7 +373,7 @@ export default function TodayAppointmentsView() {
                       }}
                     >
                       <Clock3 size={17} color={theme.palette.primary.main} />
-                      <Typography sx={{ fontWeight: 900 }}>{timeLabel(appt)}</Typography>
+                      <Typography sx={{ fontWeight: 700 }}>{timeLabel(appt)}</Typography>
                     </Box>
 
                     <Grid container spacing={1.2} sx={{ mt: 0.4 }}>
@@ -430,7 +428,7 @@ export default function TodayAppointmentsView() {
         <DialogContent dividers>
           {selected && (
             <Stack spacing={2}>
-              <Typography variant="h6" sx={{ fontWeight: 800 }}>{customerName(selected)}</Typography>
+              <Typography variant="h6" sx={{ fontWeight: 700 }}>{customerName(selected)}</Typography>
               <Grid container spacing={2}>
                 <Grid item xs={6}><Typography color="text.secondary">Phone</Typography><Typography fontWeight={700}>{phone(selected)}</Typography></Grid>
                 <Grid item xs={6}><Typography color="text.secondary">Status</Typography><Typography fontWeight={700}>{appointmentStatusLabel(selected.status)}</Typography></Grid>
