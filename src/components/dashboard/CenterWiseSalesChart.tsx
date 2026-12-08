@@ -19,7 +19,11 @@ import { BarChart3 } from 'lucide-react';
 import Link from 'next/link';
 import { groupSalesRows, type GroupedSalesRow } from '@/lib/reports/sales';
 import type { NormalizedSaleRow } from '@/lib/reports/sales';
-import { formatINR } from '@/lib/utils/dateRanges';
+import { formatINR, inRange } from '@/lib/utils/dateRanges';
+import { getSaleDate } from '@/lib/utils/analytics';
+import { resolveSelection, type DateRangeSelection } from '@/lib/hooks/useDateRangeSelection';
+import DateRangeFilter from '@/components/common/DateRangeFilter';
+import { monthlyTotals } from '@/components/sales/SalesTrendCard';
 import { dashboardCardSx } from './dashboardUi';
 
 const DASHBOARD_SALES_VIEWS = ['center', 'executive', 'source', 'week'] as const;
@@ -65,19 +69,33 @@ function BarEndLabel({
   const row = chartData[index];
   if (!row) return null;
   return (
-    <text x={x + width + 6} y={y + height / 2} dy={4} fill={fill} fontSize={10} fontWeight={700}>
+    <text x={x + width + 6} y={y + height / 2} dy={4} fill={fill} fontSize={11} fontWeight={600}>
       {compactSaleLabel(row.sales)}
     </text>
   );
 }
 
 interface CenterWiseSalesChartProps {
+  /** All sales in scope (any date); the widget filters to its own chosen month. */
   rows: NormalizedSaleRow[];
-  periodLabel: string;
 }
 
-export default function CenterWiseSalesChart({ rows, periodLabel }: CenterWiseSalesChartProps) {
+/** Sales grouped by center / executive / source / week for one month, chosen in the card header. */
+export default function CenterWiseSalesChart({ rows: allRows }: CenterWiseSalesChartProps) {
   const theme = useTheme();
+  // Local to this widget on purpose: changing it doesn't move the rest of the dashboard
+  // or the date range shared by Sales & Reports.
+  const [month, setMonth] = useState<DateRangeSelection>(() => {
+    const now = new Date();
+    return { kind: 'month', year: now.getFullYear(), month: now.getMonth() };
+  });
+  const monthRange = useMemo(() => resolveSelection(month), [month]);
+  const rows = useMemo(() => allRows.filter((s) => inRange(getSaleDate(s), monthRange)), [allRows, monthRange]);
+  const monthTotals = useMemo(() => monthlyTotals(allRows), [allRows]);
+  const now = new Date();
+  const isCurrentMonth =
+    monthRange.start.getFullYear() === now.getFullYear() && monthRange.start.getMonth() === now.getMonth();
+  const periodLabel = isCurrentMonth ? 'Month to date' : 'Full month';
   const accent = theme.palette.primary.main;
   /** High-contrast vs orange bars — indigo reads clearly on light backgrounds */
   const lineColor = theme.palette.mode === 'dark' ? '#818CF8' : '#4338CA';
@@ -125,6 +143,10 @@ export default function CenterWiseSalesChart({ rows, periodLabel }: CenterWiseSa
             Open Report
           </Box>
         </Stack>
+
+        <Box sx={{ mb: 1.5, ml: -0.5 }}>
+          <DateRangeFilter value={month} onChange={setMonth} monthTotals={monthTotals} mode="month" size="small" />
+        </Box>
 
         <ToggleButtonGroup
           exclusive

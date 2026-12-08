@@ -33,13 +33,25 @@ interface DateRangeFilterProps {
   monthTotals?: Record<string, number>;
   /** Hide the exact-dates line under the button (when the page shows it elsewhere). */
   hideDetail?: boolean;
+  /** `month` shows only the month grid — for compact widgets that always show a whole month. */
+  mode?: 'full' | 'month';
+  /** Smaller button for use inside a card header. */
+  size?: 'medium' | 'small';
 }
 
 /**
  * Date range control: step back/forward, quick presets, a month grid and a
  * custom From/To range — all in one popover anchored to a pop-up button.
  */
-export default function DateRangeFilter({ value, onChange, monthTotals, hideDetail = false }: DateRangeFilterProps) {
+export default function DateRangeFilter({
+  value,
+  onChange,
+  monthTotals,
+  hideDetail = false,
+  mode = 'full',
+  size = 'medium',
+}: DateRangeFilterProps) {
+  const monthOnly = mode === 'month';
   const theme = useTheme();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const resolved = useMemo(() => resolveSelection(value), [value]);
@@ -90,8 +102,10 @@ export default function DateRangeFilter({ value, onChange, monthTotals, hideDeta
           onClick={(e) => setAnchor(e.currentTarget)}
           aria-haspopup="dialog"
           aria-expanded={!!anchor}
-          startIcon={<CalendarDays size={16} />}
-          endIcon={<ChevronDown size={16} />}
+          size={size}
+          startIcon={<CalendarDays size={size === 'small' ? 14 : 16} />}
+          endIcon={<ChevronDown size={size === 'small' ? 14 : 16} />}
+          aria-label={monthOnly ? `Month: ${resolved.title}. Choose month` : `Date range: ${resolved.title}. Choose range`}
           sx={{
             color: 'text.primary',
             bgcolor: isLight ? 'rgba(118,118,128,0.12)' : 'rgba(118,118,128,0.24)',
@@ -115,7 +129,7 @@ export default function DateRangeFilter({ value, onChange, monthTotals, hideDeta
           </span>
         </Tooltip>
       </Stack>
-      {!hideDetail && (
+      {!hideDetail && !monthOnly && (
         <Typography variant="caption" color="text.secondary" className="hh-tabular" sx={{ display: 'block', mt: 0.5, pl: 5 }}>
           {resolved.detail}
         </Typography>
@@ -130,11 +144,13 @@ export default function DateRangeFilter({ value, onChange, monthTotals, hideDeta
         slotProps={{
           paper: {
             role: 'dialog',
-            'aria-label': 'Choose date range',
+            'aria-label': monthOnly ? 'Choose month' : 'Choose date range',
             sx: { width: 'min(360px, calc(100vw - 24px))', mt: 0.75, borderRadius: '14px', p: 2 },
           } as object,
         }}
       >
+        {!monthOnly && (
+          <>
         {sectionLabel('Quick Ranges')}
         <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 0.75 }}>
           {QUICK_PRESETS.map((p) => {
@@ -160,6 +176,8 @@ export default function DateRangeFilter({ value, onChange, monthTotals, hideDeta
         </Box>
 
         <Divider sx={{ my: 2 }} />
+          </>
+        )}
 
         <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
           <Typography sx={{ fontSize: 13, fontWeight: 600, color: 'text.secondary' }}>Months</Typography>
@@ -220,6 +238,8 @@ export default function DateRangeFilter({ value, onChange, monthTotals, hideDeta
           })}
         </Box>
 
+        {!monthOnly && (
+          <>
         <Divider sx={{ my: 2 }} />
 
         {sectionLabel('Custom Range')}
@@ -259,6 +279,8 @@ export default function DateRangeFilter({ value, onChange, monthTotals, hideDeta
         >
           Show This Range
         </Button>
+          </>
+        )}
       </Popover>
     </Box>
   );

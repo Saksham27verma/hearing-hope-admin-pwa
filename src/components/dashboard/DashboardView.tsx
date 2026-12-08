@@ -307,10 +307,6 @@ export default function DashboardView() {
   );
 
   const monthSales = useMemo(() => summarizeSales(scopedSales, thisMonth), [scopedSales, thisMonth]);
-  const monthSalesRows = useMemo(
-    () => scopedSales.filter((s) => inRange(getSaleDate(s), thisMonth)),
-    [scopedSales, thisMonth],
-  );
   const todaySales = useMemo(() => summarizeSales(scopedSales, today), [scopedSales, today]);
   const bookedRows = useMemo(() => buildBookedRows(scopedEnquiries, centers), [scopedEnquiries, centers]);
   const totalBookingValue = useMemo(
@@ -448,7 +444,7 @@ export default function DashboardView() {
         </Card>
 
         <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 3fr) minmax(0, 2fr)' }, alignItems: 'start' }}>
-        <CenterWiseSalesChart rows={monthSalesRows} periodLabel={monthLabel} />
+        <CenterWiseSalesChart rows={scopedSales} />
 
         <Card sx={dashboardCardSx(theme)}>
           <CardContent>
