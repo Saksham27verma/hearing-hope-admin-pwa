@@ -24,6 +24,32 @@ export function headerBarSx(theme: Theme) {
       backdropFilter: 'none',
       WebkitBackdropFilter: 'none',
     },
+    // Compact widths: no bar background at all. Content scrolls up under a
+    // scroll-edge effect (progressive blur + fade) and the bar's buttons float
+    // in a glass capsule — the iOS 26 navigation bar.
+    [theme.breakpoints.down('md')]: {
+      bgcolor: 'transparent',
+      backdropFilter: 'none',
+      WebkitBackdropFilter: 'none',
+      borderBottom: 'none',
+      '&::before': {
+        content: '""',
+        position: 'absolute',
+        inset: 0,
+        bottom: -20,
+        zIndex: -1,
+        pointerEvents: 'none',
+        background: `linear-gradient(to bottom, ${alpha(theme.palette.background.default, 0.9)} 0%, ${alpha(theme.palette.background.default, 0.6)} 55%, ${alpha(theme.palette.background.default, 0)} 100%)`,
+        backdropFilter: 'blur(10px)',
+        WebkitBackdropFilter: 'blur(10px)',
+        maskImage: 'linear-gradient(to bottom, #000 55%, transparent 100%)',
+        WebkitMaskImage: 'linear-gradient(to bottom, #000 55%, transparent 100%)',
+      },
+      '@media (prefers-reduced-transparency: reduce)': {
+        bgcolor: theme.palette.background.default,
+        '&::before': { display: 'none' },
+      },
+    },
   };
 }
 

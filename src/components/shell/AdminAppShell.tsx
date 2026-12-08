@@ -13,6 +13,7 @@ import MobileBottomNav from './MobileBottomNav';
 import HeaderActionButton from './HeaderActionButton';
 import WhatsAppApprovalLiveAlertsHost from '@/components/whatsapp/WhatsAppApprovalLiveAlertsHost';
 import { headerBarSx } from './headerUi';
+import { glassSx } from '@/theme/glass';
 import { useAuth } from '@/context/AuthContext';
 import { ADMIN_NAV_ITEMS, isNavItemActive } from './navConfig';
 import { shellAppBarSx, shellMainOffsetSx } from './shellLayout';
@@ -93,6 +94,15 @@ export default function AdminAppShell({ children }: { children: React.ReactNode 
 
           <InstallPwaButton />
 
+          {/* On phones the bar buttons share one floating glass capsule. */}
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 0.25,
+              [theme.breakpoints.down('md')]: { ...glassSx(theme), borderRadius: 999, p: '2px' },
+            }}
+          >
           <NotificationsBell />
 
           <HeaderActionButton title="Account" onClick={(e) => setProfileAnchor(e.currentTarget)}>
@@ -109,6 +119,7 @@ export default function AdminAppShell({ children }: { children: React.ReactNode 
               {initial}
             </Avatar>
           </HeaderActionButton>
+          </Box>
 
           <Menu
             anchorEl={profileAnchor}
@@ -155,7 +166,8 @@ export default function AdminAppShell({ children }: { children: React.ReactNode 
           ...shellMainOffsetSx,
           transition: `margin-left 0.24s ${EASE}`,
           maxWidth: '100%',
-          overflowX: 'hidden',
+          // clip (not hidden) so the home page wash can extend up beneath the nav bar.
+          overflowX: 'clip',
         }}
       >
         <Box sx={{ maxWidth: 1440, mx: 'auto' }}>{children}</Box>

@@ -14,12 +14,13 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
-import { alpha, useTheme } from '@mui/material/styles';
+import { useTheme } from '@mui/material/styles';
 import { usePathname, useRouter } from 'next/navigation';
 import { ChevronRight, CircleEllipsis } from 'lucide-react';
 import { ADMIN_NAV_ITEMS, APPROVALS_PATH, TAB_BAR_PATHS, isNavItemActive } from './navConfig';
 import CenterScopePicker from './CenterScopePicker';
 import { usePendingWhatsAppApprovalCount } from '@/hooks/usePendingWhatsAppApprovalCount';
+import { glassSx } from '@/theme/glass';
 
 /**
  * Compact-width tab bar. Four destinations plus "More", which opens a sheet
@@ -57,8 +58,11 @@ export default function MobileBottomNav() {
         gap: 0.4,
         borderRadius: 999,
         color: active ? 'primary.main' : 'text.secondary',
-        bgcolor: active ? alpha(theme.palette.primary.main, isLight ? 0.1 : 0.18) : 'transparent',
-        transition: 'background-color 0.2s ease, color 0.2s ease',
+        // Selected tab sits on a brighter "lens" of glass; only its symbol and label take the accent.
+        bgcolor: active ? (isLight ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.14)') : 'transparent',
+        boxShadow: active && isLight ? '0 1px 4px rgba(0,0,0,0.08)' : 'none',
+        transition: 'background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease',
+        '&:active': { transform: 'scale(0.96)' },
       }}
     >
       {icon}
@@ -85,17 +89,7 @@ export default function MobileBottomNav() {
           p: 0.5,
           gap: 0.25,
           borderRadius: 999,
-          bgcolor: alpha(isLight ? '#F9F9F9' : '#1C1C1E', isLight ? 0.8 : 0.75),
-          backdropFilter: 'saturate(180%) blur(24px)',
-          WebkitBackdropFilter: 'saturate(180%) blur(24px)',
-          boxShadow: isLight
-            ? '0 0 0 0.5px rgba(0,0,0,0.08), 0 8px 24px rgba(0,0,0,0.12)'
-            : '0 0 0 0.5px rgba(255,255,255,0.12), 0 8px 24px rgba(0,0,0,0.5)',
-          '@media (prefers-reduced-transparency: reduce)': {
-            bgcolor: 'background.paper',
-            backdropFilter: 'none',
-            WebkitBackdropFilter: 'none',
-          },
+          ...glassSx(theme),
         }}
       >
         {tabItems.map((item) => {
@@ -127,9 +121,10 @@ export default function MobileBottomNav() {
         onClose={() => setMoreOpen(false)}
         PaperProps={{
           sx: {
-            borderTopLeftRadius: 16,
-            borderTopRightRadius: 16,
-            bgcolor: 'background.default',
+            ...glassSx(theme),
+            borderBottom: 'none',
+            borderTopLeftRadius: 22,
+            borderTopRightRadius: 22,
             pb: 'calc(16px + var(--hh-safe-bottom))',
             maxHeight: '85dvh',
           },
