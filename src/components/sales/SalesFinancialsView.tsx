@@ -28,8 +28,10 @@ import {
   ChevronRight,
   Download,
   FileDown,
+  Clock3,
   FileText,
   IndianRupee,
+  Landmark,
   Phone,
   ReceiptText,
   Search,
@@ -42,7 +44,10 @@ import { useCollection } from '@/lib/hooks/useCollection';
 import { useCenterScope } from '@/lib/hooks/useCenterScope';
 import { COLLECTIONS, type CenterDoc, type EnquiryDoc, type SaleDoc } from '@/lib/firestore/queries';
 import { saleMatchesDataScope } from '@/lib/tenant/centerScope';
-import { formatINR, inRange, PRESET_LABELS, rangeFromPreset, type DateRangePreset } from '@/lib/utils/dateRanges';
+import { formatINR, inRange, percentChange, previousPeriod, rangeFileKey } from '@/lib/utils/dateRanges';
+import { useDateRangeSelection } from '@/lib/hooks/useDateRangeSelection';
+import DateRangeFilter from '@/components/common/DateRangeFilter';
+import SalesTrendCard, { monthlyTotals } from './SalesTrendCard';
 import { getSaleDate, getSaleTotal, summarizeSales } from '@/lib/utils/analytics';
 import { buildNormalizedSalesRows, type NormalizedSaleRow } from '@/lib/reports/sales';
 import { convertSaleToInvoiceData } from '@/lib/invoices/convertSaleToInvoiceData';
@@ -50,7 +55,6 @@ import { downloadCrmInvoicePdf, triggerPdfDownload } from '@/lib/invoices/downlo
 import { normalizedSaleToInvoicePayload } from '@/lib/invoices/normalizedSaleToInvoicePayload';
 import { isCrmApiConfigured } from '@/lib/api/adminApi';
 
-const PRESETS: Exclude<DateRangePreset, 'custom'>[] = ['today', 'this_week', 'this_month', 'last_30_days'];
 const STATUS_OPTIONS = ['all', 'paid', 'pending', 'partial', 'overdue'] as const;
 
 function hasInvoiceNumber(row: NormalizedSaleRow) {
@@ -391,26 +395,26 @@ export default function SalesFinancialsView() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const { effectiveCenterId, allowedCenterIds } = useCenterScope();
-  const [preset, setPreset] = useState<Exclude<DateRangePreset, 'custom'>>('this_month');
+  const { selection, setSelection, range } = useDateRangeSelection();
   const [status, setStatus] = useState<(typeof STATUS_OPTIONS)[number]>('all');
   const [company, setCompany] = useState('all');
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<NormalizedSaleRow | null>(null);
   const [pdfError, setPdfError] = useState<string | null>(null);
   const [pdfLoadingId, setPdfLoadingId] = useState<string | null>(null);
-  const range = useMemo(() => rangeFromPreset(preset), [preset]);
+  const prevRange = useMemo(() => previousPeriod(range), [range]);
 
   const { data: sales, loading } = useCollection<SaleDoc>(COLLECTIONS.sales, [orderBy('createdAt', 'desc')]);
   const { data: enquiries } = useCollection<EnquiryDoc>(COLLECTIONS.enquiries, [orderBy('createdAt', 'desc')]);
   const { data: centers } = useCollection<CenterDoc>(COLLECTIONS.centers);
   const normalizedSales = useMemo(() => buildNormalizedSalesRows(sales, enquiries, centers), [sales, enquiries, centers]);
 
-  const rows = useMemo(() => {
+  /** Every filter except the date range — feeds the trend chart, month totals and comparison. */
+  const baseRows = useMemo(() => {
     const q = search.trim().toLowerCase();
     return normalizedSales
       .filter((s) => s.sourceKind === 'invoice')
       .filter((s) => saleMatchesDataScope({ centerId: s.centerId }, effectiveCenterId, allowedCenterIds))
-      .filter((s) => inRange(getSaleDate(s), range))
       .filter((s) => status === 'all' || s.status === status)
       .filter((s) => company === 'all' || s.company === company)
       .filter((s) => {
@@ -418,9 +422,14 @@ export default function SalesFinancialsView() {
         const hay = [s.invoiceNumber, s.customerName, s.phone, s.centerName, s.source, s.company, s.executive].join(' ').toLowerCase();
         return hay.includes(q);
       });
-  }, [normalizedSales, effectiveCenterId, allowedCenterIds, range, status, company, search]);
+  }, [normalizedSales, effectiveCenterId, allowedCenterIds, status, company, search]);
+
+  const rows = useMemo(() => baseRows.filter((s) => inRange(getSaleDate(s), range)), [baseRows, range]);
+  const prevRows = useMemo(() => baseRows.filter((s) => inRange(getSaleDate(s), prevRange)), [baseRows, prevRange]);
+  const monthTotals = useMemo(() => monthlyTotals(baseRows), [baseRows]);
 
   const summary = useMemo(() => summarizeSales(rows), [rows]);
+  const prevSummary = useMemo(() => summarizeSales(prevRows), [prevRows]);
   const taxSummary = useMemo(
     () => ({
       taxable: rows.reduce((sum, row) => sum + row.taxable, 0),
@@ -428,19 +437,33 @@ export default function SalesFinancialsView() {
     }),
     [rows],
   );
+  const prevTax = useMemo(
+    () => ({
+      taxable: prevRows.reduce((sum, row) => sum + row.taxable, 0),
+      gst: prevRows.reduce((sum, row) => sum + row.gst, 0),
+    }),
+    [prevRows],
+  );
   const companies = useMemo(
     () => [...new Set(normalizedSales.map((s) => s.company).filter(Boolean))].sort(),
     [normalizedSales],
   );
 
+  const avg = summary.count ? summary.total / summary.count : 0;
+  const prevAvg = prevSummary.count ? prevSummary.total / prevSummary.count : 0;
+  const collectedPct = summary.total ? Math.round((summary.paid / summary.total) * 100) : 0;
+
+  /** `higherIsBetter: false` flips the colour, e.g. for Outstanding. */
   const kpiCards = useMemo(
     () => [
-      { title: 'Total sales', value: formatINR(summary.total), subtitle: `${summary.count} invoices`, icon: IndianRupee, color: theme.palette.primary.main },
-      { title: 'Taxable', value: formatINR(taxSummary.taxable), subtitle: 'Before GST', icon: ReceiptText, color: theme.palette.success.main },
-      { title: 'GST', value: formatINR(taxSummary.gst), subtitle: 'Tax collected', icon: WalletCards, color: theme.palette.warning.main },
-      { title: 'Avg / invoice', value: formatINR(summary.count ? summary.total / summary.count : 0), subtitle: 'In selected range', icon: FileText, color: theme.palette.info.main },
+      { title: 'Total Sales', value: formatINR(summary.total), subtitle: `${summary.count} invoice${summary.count === 1 ? '' : 's'}`, icon: IndianRupee, current: summary.total, previous: prevSummary.total, higherIsBetter: true },
+      { title: 'Received', value: formatINR(summary.paid), subtitle: `${collectedPct}% collected`, icon: WalletCards, current: summary.paid, previous: prevSummary.paid, higherIsBetter: true },
+      { title: 'Outstanding', value: formatINR(summary.outstanding), subtitle: 'Still to collect', icon: Clock3, current: summary.outstanding, previous: prevSummary.outstanding, higherIsBetter: false },
+      { title: 'Avg per Invoice', value: formatINR(avg), subtitle: 'Total ÷ invoices', icon: FileText, current: avg, previous: prevAvg, higherIsBetter: true },
+      { title: 'Taxable Value', value: formatINR(taxSummary.taxable), subtitle: 'Before GST', icon: ReceiptText, current: taxSummary.taxable, previous: prevTax.taxable, higherIsBetter: true },
+      { title: 'GST', value: formatINR(taxSummary.gst), subtitle: 'Tax collected', icon: Landmark, current: taxSummary.gst, previous: prevTax.gst, higherIsBetter: true },
     ],
-    [summary, taxSummary, theme],
+    [summary, prevSummary, taxSummary, prevTax, avg, prevAvg, collectedPct],
   );
 
   const downloadInvoicePdf = async (row: NormalizedSaleRow) => {
@@ -511,72 +534,91 @@ export default function SalesFinancialsView() {
     }));
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(data), 'Sales');
-    XLSX.writeFile(wb, `hope-admin-sales-${preset}.xlsx`);
+    const summarySheet = XLSX.utils.aoa_to_sheet([
+      ['Hope Admin — Sales Summary'],
+      ['Period', range.title],
+      ['Dates', range.detail],
+      ['Status filter', status === 'all' ? 'All statuses' : statusLabel(status)],
+      ['Company filter', company === 'all' ? 'All companies' : company],
+      [],
+      ['', 'This period', `Previous (${prevRange.label})`],
+      ['Invoices', summary.count, prevSummary.count],
+      ['Total sales', summary.total, prevSummary.total],
+      ['Received', summary.paid, prevSummary.paid],
+      ['Outstanding', summary.outstanding, prevSummary.outstanding],
+      ['Taxable value', taxSummary.taxable, prevTax.taxable],
+      ['GST', taxSummary.gst, prevTax.gst],
+    ]);
+    XLSX.utils.book_append_sheet(wb, summarySheet, 'Summary');
+    XLSX.writeFile(wb, `hope-admin-sales-${rangeFileKey(range)}.xlsx`);
   };
 
   return (
     <Stack spacing={{ xs: 2, md: 3 }}>
       <Stack direction="row" alignItems="flex-start" justifyContent="space-between" gap={1.5}>
         <Box sx={{ minWidth: 0 }}>
-          <Typography variant="h4" sx={{ fontWeight: 950, fontSize: { xs: 26, md: 34 }, lineHeight: 1.1 }}>
+          <Typography component="h2" variant="h1" sx={{ fontSize: { xs: 28, md: 34 } }}>
             Sales & Financials
           </Typography>
-          <Typography color="text.secondary" sx={{ mt: 0.5, fontSize: { xs: 13, md: 15 } }}>
-            Invoices, tax breakdown, and CRM-matched PDF downloads.
+          <Typography color="text.secondary" sx={{ mt: 0.5, fontSize: 15 }}>
+            Invoices, collections, GST and CRM-matched PDF downloads.
           </Typography>
         </Box>
         {isMobile ? (
-          <IconButton color="primary" onClick={exportRows} disabled={rows.length === 0} sx={{ bgcolor: alpha(theme.palette.primary.main, 0.1), borderRadius: 3 }}>
+          <IconButton aria-label="Export to Excel" color="primary" onClick={exportRows} disabled={rows.length === 0}>
             <Download size={20} />
           </IconButton>
         ) : (
           <Button variant="contained" startIcon={<Download size={18} />} onClick={exportRows} disabled={rows.length === 0}>
-            Export XLSX
+            Export to Excel
           </Button>
         )}
       </Stack>
 
-      <Grid container spacing={1.25}>
+      <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} justifyContent="space-between" gap={1}>
+        <DateRangeFilter value={selection} onChange={setSelection} monthTotals={monthTotals} />
+        <Typography variant="body2" color="text.secondary" className="hh-tabular">
+          Compared with {prevRange.label}
+        </Typography>
+      </Stack>
+
+      <Grid container spacing={1.5}>
         {kpiCards.map((item) => {
           const Icon = item.icon;
+          const change = percentChange(item.current, item.previous);
+          const good = change === null || change === 0 ? null : (change > 0) === item.higherIsBetter;
           return (
-            <Grid key={item.title} item xs={6} md={3}>
-              <Card
-                variant="outlined"
-                sx={{
-                  height: '100%',
-                  border: 0,
-                  borderRadius: '14px',
-                  overflow: 'hidden',
-                  bgcolor: 'background.paper',
-                }}
-              >
-                <CardContent sx={{ p: { xs: 1.5, md: 2.2 } }}>
-                  <Stack direction="row" justifyContent="space-between" alignItems="flex-start">
-                    <Box>
-                      <Typography sx={{ fontSize: 12, fontWeight: 600, color: 'text.secondary' }}>
-                        {item.title}
+            <Grid key={item.title} item xs={6} md={4}>
+              <Card sx={{ height: '100%' }}>
+                <CardContent>
+                  <Stack direction="row" alignItems="center" spacing={0.75}>
+                    <Icon size={15} color={theme.palette.text.secondary} aria-hidden />
+                    <Typography sx={{ fontSize: 13, fontWeight: 600, color: 'text.secondary' }} noWrap>
+                      {item.title}
+                    </Typography>
+                  </Stack>
+                  <Typography className="hh-tabular" sx={{ mt: 0.75, fontWeight: 700, fontSize: { xs: 20, md: 26 }, lineHeight: 1.15 }} noWrap>
+                    {item.value}
+                  </Typography>
+                  <Stack direction="row" alignItems="center" spacing={0.75} sx={{ mt: 0.5, minWidth: 0 }}>
+                    {change !== null && (
+                      <Typography
+                        component="span"
+                        className="hh-tabular"
+                        title={`Previous period: ${formatINR(item.previous)}`}
+                        sx={{
+                          fontSize: 12,
+                          fontWeight: 600,
+                          flexShrink: 0,
+                          color: good === null ? 'text.secondary' : good ? 'success.main' : 'error.main',
+                        }}
+                      >
+                        {change > 0 ? '▲' : change < 0 ? '▼' : ''} {Math.abs(change).toFixed(change !== 0 && Math.abs(change) < 10 ? 1 : 0)}%
                       </Typography>
-                      <Typography sx={{ mt: 0.35, fontWeight: 950, fontSize: { xs: 18, md: 26 }, lineHeight: 1.05 }} noWrap>
-                        {item.value}
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
-                        {item.subtitle}
-                      </Typography>
-                    </Box>
-                    <Box
-                      sx={{
-                        width: 36,
-                        height: 36,
-                        borderRadius: 2,
-                        display: 'grid',
-                        placeItems: 'center',
-                        bgcolor: alpha(item.color, 0.12),
-                        color: item.color,
-                      }}
-                    >
-                      <Icon size={18} />
-                    </Box>
+                    )}
+                    <Typography variant="caption" color="text.secondary" noWrap>
+                      {item.subtitle}
+                    </Typography>
                   </Stack>
                 </CardContent>
               </Card>
@@ -585,13 +627,14 @@ export default function SalesFinancialsView() {
         })}
       </Grid>
 
+      <SalesTrendCard
+        rows={baseRows}
+        range={range}
+        onSelectMonth={(year, month) => setSelection({ kind: 'month', year, month })}
+      />
+
       <Card
-        variant="outlined"
-        sx={{
-          borderRadius: '14px',
-          borderColor: alpha(theme.palette.primary.main, 0.12),
-          overflow: 'hidden',
-        }}
+        sx={{ overflow: 'hidden' }}
       >
         {loading && <LinearProgress />}
         <CardContent sx={{ p: { xs: 1.5, md: 2.5 } }}>
@@ -614,19 +657,6 @@ export default function SalesFinancialsView() {
           />
 
           <Stack spacing={1.25} sx={{ mb: 1.5 }}>
-            <Stack direction="row" spacing={0.75} sx={{ overflowX: 'auto', pb: 0.5, '&::-webkit-scrollbar': { display: 'none' } }}>
-              {PRESETS.map((p) => (
-                <Chip
-                  key={p}
-                  clickable
-                  label={PRESET_LABELS[p]}
-                  color={preset === p ? 'primary' : 'default'}
-                  variant={preset === p ? 'filled' : 'outlined'}
-                  onClick={() => setPreset(p)}
-                  sx={{ fontWeight: 700, flexShrink: 0 }}
-                />
-              ))}
-            </Stack>
             <Stack direction="row" spacing={0.75} sx={{ overflowX: 'auto', pb: 0.5, '&::-webkit-scrollbar': { display: 'none' } }}>
               {STATUS_OPTIONS.map((s) => (
                 <Chip
@@ -657,7 +687,7 @@ export default function SalesFinancialsView() {
 
           <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1.25 }}>
             <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 700 }}>
-              {rows.length} invoice{rows.length === 1 ? '' : 's'} · {PRESET_LABELS[preset]}
+              {rows.length} invoice{rows.length === 1 ? '' : 's'} · {range.title}
             </Typography>
           </Stack>
 

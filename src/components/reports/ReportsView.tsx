@@ -50,10 +50,12 @@ import { buildBookedRows, buildTrialRows, type BookedRow, type TrialRow } from '
 import { buildPayslipRows, type PayslipRow, type SalaryDoc } from '@/lib/reports/payslips';
 import { buildNormalizedSalesRows, groupSalesRows, summarizeNormalizedSales, type NormalizedSaleRow } from '@/lib/reports/sales';
 import { buildTelecallingRows, filterTelecallingRows, telecallerStats, telecallingSeries } from '@/lib/reports/telecalling';
-import { formatINR, formatNumber, PRESET_LABELS, rangeFromPreset, type DateRangePreset } from '@/lib/utils/dateRanges';
+import { formatINR, formatNumber, rangeFileKey, rangeFromPreset } from '@/lib/utils/dateRanges';
+import { useDateRangeSelection } from '@/lib/hooks/useDateRangeSelection';
+import DateRangeFilter from '@/components/common/DateRangeFilter';
+import { monthlyTotals } from '@/components/sales/SalesTrendCard';
 
 const REPORTS = ['Booked', 'Trials', 'Payslips', 'Sales', 'Telecallers', 'Profit'];
-const PRESETS: Exclude<DateRangePreset, 'custom'>[] = ['today', 'this_week', 'this_month', 'last_30_days'];
 const SALES_VIEWS = ['center', 'executive', 'source', 'week', 'company', 'records'] as const;
 
 type SalesView = (typeof SALES_VIEWS)[number];
@@ -94,7 +96,7 @@ export default function ReportsView() {
   const { effectiveCenterId, allowedCenterIds } = useCenterScope();
   const searchParams = useSearchParams();
   const [tab, setTab] = useState(1);
-  const [preset, setPreset] = useState<Exclude<DateRangePreset, 'custom'>>('this_month');
+  const { selection, setSelection, range } = useDateRangeSelection();
   const [salesView, setSalesView] = useState<SalesView>('center');
   const [search, setSearch] = useState('');
   const [bookedAssignedTo, setBookedAssignedTo] = useState('all');
@@ -103,7 +105,6 @@ export default function ReportsView() {
   const [profitError, setProfitError] = useState<string | null>(null);
   const [pdfError, setPdfError] = useState<string | null>(null);
   const [pdfLoadingKey, setPdfLoadingKey] = useState<string | null>(null);
-  const range = useMemo(() => rangeFromPreset(preset), [preset]);
 
   const { data: sales } = useCollection<SaleDoc>(COLLECTIONS.sales, [orderBy('createdAt', 'desc')]);
   const { data: enquiries } = useCollection<EnquiryDoc>(COLLECTIONS.enquiries, [orderBy('createdAt', 'desc')]);
@@ -125,6 +126,7 @@ export default function ReportsView() {
     [scopedSales, range],
   );
   const salesSummary = useMemo(() => summarizeNormalizedSales(salesRows), [salesRows]);
+  const salesMonthTotals = useMemo(() => monthlyTotals(scopedSales.filter((s) => s.sourceKind === 'invoice')), [scopedSales]);
   const bookedRows = useMemo(() => {
     const q = search.toLowerCase().trim();
     return buildBookedRows(scopedEnquiries, centers).filter((r) => {
@@ -344,20 +346,16 @@ export default function ReportsView() {
   const exportRows = (name: string, rows: unknown[]) => {
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows as any[]), name.slice(0, 28));
-    XLSX.writeFile(wb, `hope-admin-${name.toLowerCase()}-${preset}.xlsx`);
+    XLSX.writeFile(wb, `hope-admin-${name.toLowerCase()}-${rangeFileKey(range)}.xlsx`);
   };
 
   return (
     <Stack spacing={2.5}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
-        <Box>
-          <Typography variant="h4" sx={{ fontWeight: 700, fontSize: { xs: 25, md: 34 } }}>Business Reports</Typography>
-          <Typography color="text.secondary" sx={{ fontSize: { xs: 13, md: 15 } }}>CRM-grade Sales, Booked, Telecaller and Profit reports built for mobile checks.</Typography>
-        </Box>
-        <TextField select size="small" label="Range" value={preset} onChange={(e) => setPreset(e.target.value as any)} sx={{ minWidth: { xs: 132, md: 190 } }}>
-          {PRESETS.map((p) => <MenuItem key={p} value={p}>{PRESET_LABELS[p]}</MenuItem>)}
-        </TextField>
-      </Stack>
+      <Box>
+        <Typography component="h2" variant="h1" sx={{ fontSize: { xs: 28, md: 34 } }}>Business Reports</Typography>
+        <Typography color="text.secondary" sx={{ mt: 0.5, fontSize: 15 }}>Sales, Booked, Telecaller and Profit reports from the CRM.</Typography>
+      </Box>
+      <DateRangeFilter value={selection} onChange={setSelection} monthTotals={salesMonthTotals} />
 
       <Card variant="outlined" sx={{ position: 'sticky', top: 80, zIndex: 4 }}>
         <Tabs value={tab} onChange={(_e, v) => setTab(v)} variant="scrollable" scrollButtons="auto">
@@ -733,7 +731,7 @@ export default function ReportsView() {
             {callers.map((c) => <Chip key={c} clickable color={telecaller === c ? 'primary' : 'default'} label={c === 'all' ? 'All telecallers' : c} onClick={() => setTelecaller(c)} />)}
           </Stack>
           <Grid container spacing={1.5}>
-            <Grid item xs={6} md={3}><KpiCard title="Calls Logged" value={formatNumber(callRows.length)} subtitle={PRESET_LABELS[preset]} icon={PhoneCall} /></Grid>
+            <Grid item xs={6} md={3}><KpiCard title="Calls Logged" value={formatNumber(callRows.length)} subtitle={range.title} icon={PhoneCall} /></Grid>
             <Grid item xs={6} md={3}><KpiCard title="Connected" value={formatNumber(callerStats.reduce((s, r) => s + r.connected, 0))} subtitle="Positive calls" icon={Users} tone="success" /></Grid>
             <Grid item xs={6} md={3}><KpiCard title="Booked" value={formatNumber(callerStats.reduce((s, r) => s + r.booked, 0))} subtitle="Converted" icon={BookOpenCheck} tone="success" /></Grid>
             <Grid item xs={6} md={3}><KpiCard title="Overdue" value={formatNumber(callerStats.reduce((s, r) => s + r.overdue, 0))} subtitle="Missed due calls" icon={TrendingUp} tone="warning" /></Grid>
